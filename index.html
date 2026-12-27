@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Magic of America</title>
+<meta name="description" content="A daily planner for 2027. Finish your list, find a card: 365 pieces of America, one for every day.">
+<meta name="theme-color" content="#0A3161">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Magic of America">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="preload" href="assets/fonts/big-shoulders-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<a class="skip" href="#view">Skip to the page</a>
+<header class="top">
+  <a class="brand" href="#today" aria-label="The Magic of America, go to today">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#B31942" d="M20 1l5.6 12.3L39 14.9l-9.9 9.2 2.6 13.2L20 30.8 8.3 37.3l2.6-13.2L1 14.9l13.4-1.6z"/><path fill="#fff" d="M20 9l3.3 7.2 7.9.9-5.8 5.4 1.5 7.8-6.9-3.9-6.9 3.9 1.5-7.8-5.8-5.4 7.9-.9z"/></svg>
+    <span>The Magic of America</span>
+  </a>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#today">Today</a><a href="#calendar">Calendar</a><a href="#collection">Collection</a><a href="#map">Map</a><a href="#progress">Progress</a><a href="#keep-going">Keep going</a>
+  </nav>
+  <div class="tools">
+    <span class="gems" id="gems" title="Your gems"></span>
+    <button class="icon-btn" id="music" type="button" aria-pressed="false" aria-label="Play music" title="Play music"></button>
+    <button class="icon-btn account" id="account" type="button" aria-label="Your account" title="Your account" hidden></button>
+    <button class="icon-btn" id="settings" type="button" aria-label="Settings" title="Settings"></button>
+  </div>
+</header>
+<div id="practice" class="practice" hidden></div>
+<main id="view" tabindex="-1"></main>
+<footer class="foot">
+  <p>Made for one person, one list and one year: 1 January to 31 December 2027.</p>
+  <p><button type="button" class="link" id="credits">Photo, map and music credits</button></p>
+</footer>
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toasts" class="toasts" role="status" aria-live="polite"></div>
+<canvas id="sky" aria-hidden="true"></canvas>
+<script src="js/cards.js"></script>
+<script src="js/usmap.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/words.js"></script>
+<script src="js/store.js"></script>
+<script src="js/firebase-config.js"></script>
+<script src="js/sync.js"></script>
+<script src="js/art.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

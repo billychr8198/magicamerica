@@ -1,0 +1,38 @@
+# The Magic of America
+
+A daily planner for 1 January to 31 December 2027. It runs on GitHub Pages as it is. There is nothing to install or build.
+
+## Put it online
+
+**With GitHub Desktop or git:** copy everything in this folder into your repository, commit and push.
+
+**In the browser:** GitHub accepts at most 100 files at a time. Use the second zip, `magic-of-america-upload-in-4-parts.zip`. Open part 1, select everything inside it, drag it onto *Add file > Upload files*, and commit. Do the same with parts 2, 3 and 4. They fit together by themselves.
+
+Then open *Settings > Pages*, choose *Deploy from a branch*, pick `main` and `/ (root)`, and save.
+
+## Add your own pictures
+
+Athletes, presidents, inventors, artists and company logos have an empty picture space.
+
+* **On one device:** open the card on the site and press *Choose a photo*. The picture stays in that browser, or in your account when you are signed in, and goes into your backup.
+* **For every device:** put a `.jpg` in `assets/portraits`, named as in `PICTURES.md`, and add the name to the list in `js/pictures.js`.
+
+## What is where
+
+| Folder or file | Contents |
+| --- | --- |
+| `index.html`, `css`, `js` | The site |
+| `js/cards.js` | The 365 cards, with seven sentences each |
+| `js/firebase-config.js` | Your Firebase values, empty at first |
+| `js/sync.js`, `js/firebase-sdk.js` | Accounts and syncing |
+| `firestore.rules` | Rules to paste into Firestore |
+| `js/words.js` | Rewards, indicators, holidays, daily lines |
+| `assets/img` | 315 photos |
+| `assets/audio` | Three tunes and the sounds |
+| `CREDITS.md` | Source page of every photo |
+
+## Use it on several devices
+
+The site can keep your year in an account of your own through Firebase. This is off until you add your Firebase values. `FIREBASE-SETUP.md` has the steps.
+
+Without an account, your lists are stored only in your browser. *Settings > Save a backup* keeps a copy in both cases.

@@ -1,0 +1,123 @@
+/* Data, dates and the reward rules. Everything is worked out from the lists themselves. */
+(function(){
+const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24;
+const p2=n=>String(n).padStart(2,'0');
+const D=i=>new Date(Date.UTC(YEAR,0,1+i));
+const iso=i=>D(i).toISOString().slice(0,10);
+const idx=s=>Math.round((Date.parse(s+'T00:00:00Z')-Date.UTC(YEAR,0,1))/864e5);
+const fmt=(i,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(D(i));
+const MLEN=[31,28,31,30,31,30,31,31,30,31,30,31],MST=MLEN.reduce((a,l,i)=>(a.push(i?a[i-1]+MLEN[i-1]:0),a),[]);
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const realToday=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(YEAR,0,1))/864e5)};
+const blank=()=>({v:2,su:0,w:0,last:0,lastP:0,pics:{},out:{days:{},head:false,pics:{}},start:null,days:{},buys:[],set:{sound:true,vol:.6,tune:'america-the-beautiful',name:''}});
+let practice=false,S,mem={},cache=null,cacheT=null;
+/* Each task, note and finish mark carries the time of its last change (u, ju, fu), and deleted tasks leave a mark (del).
+   Two devices can then change the same day, and mergeDay puts both versions together. */
+const EMPTY=()=>({t:[],f:false,j:'',fu:0,ju:0,del:{}});
+const norm=d=>({t:[...d.t].sort((a,b)=>a.o-b.o||(a.id<b.id?-1:1)).map(t=>({id:t.id,x:t.x,s:t.s,e:t.e,c:t.c,d:t.d,u:t.u||1,o:t.o||1})),f:d.f,j:d.j,fu:d.fu||0,ju:d.ju||0,del:Object.fromEntries(Object.entries(d.del||{}).sort((a,b)=>a[0]<b[0]?-1:1))});
+const str=d=>JSON.stringify(norm(d||EMPTY()));
+const NONE=JSON.stringify(EMPTY());
+const later=(a,b,k)=>{const x=a[k]||0,y=b[k]||0;return x>y||(x===y&&JSON.stringify(a)>=JSON.stringify(b))};
+function mergeDay(a,b,w=0){a=norm(a||EMPTY());b=norm(b||EMPTY());const del={},m=new Map();
+  for(const q of [a,b]){for(const k in q.del)if(q.del[k]>w)del[k]=Math.max(del[k]||0,q.del[k]);for(const t of q.t){const h=m.get(t.id);if(!h||later(t,h,'u'))m.set(t.id,t)}}
+  const pick=(v,k)=>{const p=a[k]>b[k]?a:b[k]>a[k]?b:String(a[v])>=String(b[v])?a:b;return p[k]>w?[p[v],p[k]]:[v==='f'?false:'',0]};
+  const [f,fu]=pick('f','fu'),[j,ju]=pick('j','ju');
+  return norm({t:[...m.values()].filter(t=>t.u>w&&!(del[t.id]>=t.u)),f,j,fu,ju,del})}
+function mergeHead(a,b){const w=Math.max(a.w||0,b.w||0),m=new Map(),st=(a.su||0)===(b.su||0)?((a.start??999)<=(b.start??999)?a:b):(a.su||0)>(b.su||0)?a:b;
+  for(const x of [...(a.buys||[]),...(b.buys||[])]){if((x.a||1)<=w)continue;const h=m.get(x.id);if(!h||(x.a||1)>h.a||((x.a||1)===h.a&&x.on<h.on))m.set(x.id,{id:x.id,on:x.on,a:x.a||1})}
+  const ok=(st.su||0)>w||(!st.su&&!w);return{start:ok?st.start??null:null,su:ok?st.su||0:0,buys:[...m.values()].sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),w}}
+const head=o=>({start:o.start??null,su:o.su||0,buys:(o.buys||[]).map(b=>({id:b.id,on:b.on,a:b.a||1})).sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),w:o.w||0});
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]||null}};
+const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){mem[k]=v;return false}};
+const del=k=>{try{localStorage.removeItem(k)}catch(e){}delete mem[k]};
+const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
+  b.start=Number.isInteger(o.start)?Math.max(0,Math.min(364,o.start)):null;b.set={...b.set,...(o.set||{})};b.sim=Number.isInteger(o.sim)?o.sim:undefined;
+  for(const [k,d] of Object.entries(o.days||{})){if(!/^2027-\d\d-\d\d$/.test(k)||!d)continue;
+    b.days[k]={t:(Array.isArray(d.t)?d.t:[]).map(t=>({id:String(t.id||uid()),x:String(t.x||'').slice(0,300),s:t.s==null?null:+t.s,e:t.e==null?null:+t.e,c:KINDS[t.c]?t.c:'work',d:!!t.d,u:+t.u||1,o:+t.o||0})).map((t,i)=>({...t,o:t.o||i+1})),f:!!d.f,j:String(d.j||'').slice(0,20000),fu:+d.fu||(d.f?1:0),ju:+d.ju||(d.j?1:0),del:Object.fromEntries(Object.entries(d.del||{}).filter(x=>+x[1]>0).map(([k,v])=>[k,+v]))}}
+  b.su=+o.su||(b.start==null?0:1);b.w=+o.w||0;b.last=+o.last||0;b.lastP=+o.lastP||0;b.pics=Object.fromEntries(Object.entries(o.pics||{}).map(([k,v])=>[k,+v||0]));b.out={days:{...(o.out?.days||{})},head:!!o.out?.head,pics:{...(o.out?.pics||{})}};
+  b.buys=(Array.isArray(o.buys)?o.buys:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,on:+x.on||0,a:+x.a||1}));return b};
+const uid=()=>Math.random().toString(36).slice(2,9);
+/* Which year is open: practice, an account's copy on this device, or the plain one */
+let acct=null;try{acct=JSON.parse(get(KEY+'-account'))}catch(e){}
+const slotKey=()=>practice?KEYP:acct?KEY+'-u-'+acct.uid:KEY;
+const read=k=>{let o=null;try{o=JSON.parse(get(k))}catch(e){}return clean(o)};
+let seen={},seenHead='';
+const remember=()=>{seen={};for(const k in S.days)seen[k]=str(S.days[k]);seenHead=JSON.stringify(head(S))};
+const load=()=>{S=read(slotKey());cache=null;remember()};
+const persist=()=>{cache=null;const ok=put(slotKey(),JSON.stringify(S));if(!ok&&!persist.warned){persist.warned=true;window.dispatchEvent(new CustomEvent('moa-nosave'))}};
+/* Find what changed since the last save and give it the current time. A change always beats the version it was made from. */
+function stamp(){const now=Date.now(),w=S.w;
+  for(const k of new Set([...Object.keys(S.days),...Object.keys(seen)])){const d=S.days[k]||(S.days[k]=EMPTY()),n=str(d);if(n===(seen[k]||NONE))continue;const b=JSON.parse(seen[k]||NONE),old=new Map(b.t.map(t=>[t.id,t]));d.del??={};
+    d.t.forEach((t,i)=>{const q=old.get(t.id);if(!q||['x','s','e','c','d'].some(z=>t[z]!==q[z]))t.u=Math.max(now,(q?.u||0)+1,(d.del[t.id]||0)+1,w+1);t.o||=now+i;old.delete(t.id)});
+    for(const [id,q] of old)d.del[id]=Math.max(now,q.u+1);
+    if(d.f!==b.f)d.fu=Math.max(now,b.fu+1,w+1);if(d.j!==b.j)d.ju=Math.max(now,b.ju+1,w+1);S.out.days[k]=1;seen[k]=str(d)}
+  const h=JSON.parse(seenHead);if((S.start??null)!==h.start&&(S.su||0)===h.su)S.su=Math.max(now,h.su+1,w+1);S.buys.forEach(x=>{x.a||=Math.max(now,w+1)});const nh=JSON.stringify(head(S));if(nh!==seenHead){S.out.head=true;seenHead=nh}}
+const save=()=>{if(!practice)stamp();persist();if(!practice)window.dispatchEvent(new CustomEvent('moa-save'))};
+/* Bring in a version from the account or from another tab. Tells the page only when something is really different. */
+function absorb(days,hd,from){if(practice)return false;stamp();let ch=false;if(hd){const m=mergeHead(head(S),head(hd));const ms=JSON.stringify(m);if(ms!==JSON.stringify(head(S))){const nw=m.w>S.w;Object.assign(S,m);ch=true;if(nw)for(const k in S.days){const q=mergeDay(S.days[k],null,S.w);if(str(q)!==str(S.days[k])){S.days[k]=q;seen[k]=str(q)}}}if(from==='cloud')S.out.head=ms!==JSON.stringify(head(hd));seenHead=ms}
+  for(const k in days){const m=mergeDay(S.days[k],days[k],S.w),ms=str(m);if(ms!==str(S.days[k])){S.days[k]=m;ch=true}seen[k]=ms;if(from==='cloud'){if(ms===str(days[k]))delete S.out.days[k];else S.out.days[k]=1}}
+  if(ch||from)persist();if(ch)window.dispatchEvent(new CustomEvent('moa-remote'));return ch}
+/* A wipe has to be later than every change it removes, also those from a device whose clock runs ahead */
+const newest=()=>{let m=Math.max(Date.now(),S.w+1,S.su||0);S.buys.forEach(b=>m=Math.max(m,b.a||0));for(const k in S.days){const d=S.days[k];m=Math.max(m,d.fu||0,d.ju||0,...d.t.map(t=>t.u||0),...Object.values(d.del||{}))}return m};
+practice=get(KEY+'-mode')==='practice';load();
+const today=()=>practice?Math.min(364,S.sim||0):realToday();
+const day=i=>S.days[iso(i)]||EMPTY();
+const edit=i=>S.days[iso(i)]||(S.days[iso(i)]={...EMPTY()});
+const pct=i=>{const t=day(i).t;return t.length?t.filter(x=>x.d).length/t.length*100:0};
+/* Compare whole numbers, so 3 of 4 is exactly 75% and never 74.999 */
+const tier=(done,all)=>{if(!all)return TIERS[0];const v=done*100;return v>=100*all?TIERS[4]:v>=75*all?TIERS[3]:v>=50*all?TIERS[2]:v>=30*all?TIERS[1]:TIERS[0]};
+const tierOf=i=>{const t=day(i).t;return tier(t.filter(x=>x.d).length,t.length)};
+const startDay=()=>S.start==null?Math.max(0,Math.min(364,firstUse())):S.start;
+const firstUse=()=>{const k=Object.keys(S.days).filter(k=>S.days[k].t.length).sort()[0];const t=Math.max(0,today());return k?Math.min(idx(k),t):t};
+const counts=i=>{const t=today();return i>=startDay()&&(i<t||(i===t&&day(i).f))};
+const byDay=[];CARDS.forEach(c=>byDay[c.day]=c);const byId=Object.fromEntries(CARDS.map(c=>[c.id,c]));
+function calc(){
+  const t=today();if(cache&&cacheT===t)return cache;
+  let index=100,gems=0,streak=0,best=0;const got=new Map(),log=[];
+  const buys={};S.buys.forEach(b=>(buys[b.on]??=[]).push(b));
+  const pay=i=>(buys[i]||[]).forEach(b=>{if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
+  for(let i=0;i<=Math.min(364,t);i++){
+    if(counts(i)){const r=tierOf(i),g0=gems;index*=1+r.boost/100;gems=Math.max(0,gems+r.gems);
+      if(r.k===4){got.set(byDay[i].id,{on:i,how:'day'});streak++;best=Math.max(best,streak)}else streak=0;
+      log.push({i,k:r.k,p:pct(i),index,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
+    pay(i)}
+  if(t>364)for(const k in buys)if(+k>364)pay(+k);
+  cacheT=t;return cache={index,gems,got,log,streak,best}}
+const buy=id=>{const c=byId[id],r=calc();if(!c||r.got.has(id)||r.gems<PRICE||!missed(c))return false;S.buys.push({id,on:Math.max(0,today())});save();return true};
+const missed=c=>c.day<today()||(c.day===today()&&day(c.day).f&&tierOf(c.day).k<4);
+/* Photos that the user adds are kept in the browser's own database */
+const db=new Promise(r=>{try{const q=indexedDB.open('magic-of-america-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
+const pre=k=>practice||!acct?k:acct.uid+'/'+k;
+const raw={get:async k=>{const d=await db;if(!d)return null;return new Promise(r=>{const q=d.transaction('p').objectStore('p').get(k);q.onsuccess=()=>r(q.result||null);q.onerror=()=>r(null)})},
+ set:async(k,v)=>{const d=await db;if(!d)return false;return new Promise(r=>{const t=d.transaction('p','readwrite');v?t.objectStore('p').put(v,k):t.objectStore('p').delete(k);t.oncomplete=()=>r(true);t.onerror=()=>r(false)})},
+ all:async()=>{const d=await db;if(!d)return{};return new Promise(r=>{const o={},q=d.transaction('p').objectStore('p').openCursor();q.onsuccess=()=>{const c=q.result;if(c){o[c.key]=c.value;c.continue()}else r(o)};q.onerror=()=>r(o)})}};
+const photo={get:k=>raw.get(pre(k)),
+ set:async(k,v)=>{const ok=await raw.set(pre(k),v);if(ok&&!practice){S.pics[k]=Math.max(Date.now(),(S.pics[k]||0)+1);S.out.pics[k]=1;persist();window.dispatchEvent(new CustomEvent('moa-save'))}return ok},
+ all:async()=>{const o=await raw.all(),p=pre('');return Object.fromEntries(Object.entries(o).filter(([k])=>p?k.startsWith(p):!k.includes('/')).map(([k,v])=>[k.slice(p.length),v]))},
+ fromCloud:async(k,v,m)=>{if(m<=(S.pics[k]||0))return false;const ok=await raw.set(pre(k),v);if(ok){S.pics[k]=m;delete S.out.pics[k];persist()}return ok}};
+const used=o=>Object.values(o.days).filter(d=>d.t.length||d.j).length;
+window.Store={mergeDay,mergeHead,head,str,absorb,persist,used,get acct(){return acct},
+ guest:()=>read(KEY),
+ /* Open an account's copy, or the plain year when u is null */
+ open(u){const set=S.set,first=u&&!get(KEY+'-u-'+u.uid);acct=u;u?put(KEY+'-account',JSON.stringify(u)):del(KEY+'-account');load();if(first){S.set={...set};persist()}},
+ declined(){acct={...acct,apart:true};put(KEY+'-account',JSON.stringify(acct))},
+ /* The first finished day fixes where the year starts. A date chosen in Settings is stronger than this one. */
+ begin(){if(S.start==null){S.start=startDay();S.su=S.w+1}},
+ /* Move the plain year of this device into the open account */
+ async adopt(){const g=read(KEY),w=S.w,up=v=>Math.max(v||1,w+1),days={};for(const k in g.days){const d=g.days[k];days[k]={...d,t:d.t.map(t=>({...t,u:up(t.u)})),fu:d.fu?up(d.fu):0,ju:d.ju?up(d.ju):0,del:{}}}
+  const hd={start:g.start,su:g.start==null?0:up(g.su),buys:g.buys.map(b=>({...b,a:up(b.a)})),w};absorb(days,hd,'guest');for(const k in days)S.out.days[k]=1;S.out.head=true;
+  const all=await raw.all();for(const k in all)if(!k.includes('/')){if(!S.pics[k])await photo.set(k,all[k]);await raw.set(k,null)}del(KEY);persist();window.dispatchEvent(new CustomEvent('moa-save'))},
+ /* Remove an account's copy from this device */
+ async forget(uid){del(KEY+'-u-'+uid);const all=await raw.all();for(const k in all)if(k.startsWith(uid+'/'))await raw.set(k,null)},
+ PRICE,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,
+ get S(){return S},get practice(){return practice},
+ setPractice(on){practice=on;queueMicrotask(()=>window.dispatchEvent(new CustomEvent('moa-mode')));on?put(KEY+'-mode','practice'):del(KEY+'-mode');load();cache=null;if(on&&S.sim==null){S.sim=0;S.start=0;save()}},
+ endPractice(){del(KEYP);this.setPractice(false)},
+ skip(n){S.sim=Math.max(0,Math.min(364,(S.sim||0)+n));save()},
+ replace(o){const n=clean(o),old=S,w=newest(),v=w+1;if(practice){S=n;S.sim??=0;persist();return}
+  for(const k in n.days){const d=n.days[k];d.t.forEach(t=>t.u=v);d.del={};d.fu=d.f?v:0;d.ju=d.j?v:0}n.buys.forEach(b=>b.a=v);this._swap(n,old,w,v)},
+ wipe(){if(practice){S=blank();S.sim=0;S.start=0;persist();return}const w=newest();this._swap({...blank(),set:S.set},S,w,w+1)},
+ _swap(n,old,w,v){n.w=w;n.su=n.start==null?0:v;n.last=old.last;n.lastP=old.lastP;n.pics=old.pics;n.out={days:{},head:true,pics:old.out.pics};for(const k of [...Object.keys(old.days),...Object.keys(n.days)])n.out.days[k]=1;S=n;remember();persist();window.dispatchEvent(new CustomEvent('moa-save'))}};
+/* The same site open in another tab */
+addEventListener('storage',e=>{if(e.key===KEY+'-account'||e.key===KEY+'-mode')location.reload();else if(e.key===slotKey()&&e.newValue&&!practice){const o=clean(JSON.parse(e.newValue));Object.assign(S.out.days,o.out.days);S.out.head||=o.out.head;absorb(o.days,o)}});
+})();
