@@ -1,6 +1,9 @@
 /* Pictures of people, in assets/portraits. Each line is a card, then its pictures as [file name without .webp, caption].
    The first one is on the card. assets/portraits/small holds a smaller copy with the same name for the collection. */
 window.PORTRAITS={
+ "at-lebron":[["at-lebron","LeBron James"]],
+ "pr-23":[["pr-23","Benjamin Harrison"]],
+ "pr-46":[["pr-46","Joe Biden"]],
  "at-jordan":[["at-jordan","Michael Jordan"]],
  "at-ruth":[["at-ruth","Babe Ruth"]],
  "at-ali":[["at-ali","Muhammad Ali"]],
@@ -122,7 +125,7 @@ window.PORTRAITS={
  "in-photocopier":[["who-chester-carlson","Chester Carlson"]],
  "in-helicopter":[["who-igor-sikorsky","Igor Sikorsky, on the cover of Time"]],
  "in-reactor":[["who-enrico-fermi","Enrico Fermi"]],
- "in-eniac":[["who-j-presper-eckert","J. Presper Eckert"]],
+ "in-eniac":[["who-john-mauchly","John Mauchly"],["who-j-presper-eckert","J. Presper Eckert"]],
  "in-microwave":[["who-percy-spencer","Percy Spencer"]],
  "in-transistor":[["who-john-bardeen","John Bardeen"],["who-walter-brattain","Walter Brattain"],["who-william-shockley","William Shockley"]],
  "in-instant-camera":[["who-edwin-land","Edwin Land"]],

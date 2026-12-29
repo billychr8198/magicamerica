@@ -6,21 +6,6 @@ The portraits of the presidents and inventors and the carved athletes are in `as
 
 Save each picture as a .jpg with this name in `assets/portraits`, then add the name to `MY_PICTURES` at the end of `js/pictures.js`. You can also open the card on the site and choose a picture there.
 
-The ENIAC card has J. Presper Eckert. John Mauchly is still missing. His picture is called `in-eniac.jpg`.
-
-### Athletes
-
-| File | Card |
-| --- | --- |
-| at-lebron.jpg | LeBron James |
-
-### Presidents
-
-| File | Card |
-| --- | --- |
-| pr-23.jpg | Benjamin Harrison |
-| pr-46.jpg | Joe Biden |
-
 ### Company logos
 
 | File | Card |
