@@ -319,3 +319,7 @@ Map: US Census Bureau, through us-atlas (ISC). Typefaces: Big Shoulders and Over
 * Abraham Lincoln: https://commons.wikimedia.org/wiki/File:Lincoln_statue%2C_Lincoln_Memorial.jpg
 * Mount Rushmore: https://commons.wikimedia.org/wiki/File:Mount_Rushmore_detail_view_(100MP).jpg
 * Vietnam Veterans Memorial: https://commons.wikimedia.org/wiki/File:Vietnam_Veterans_Memorial_reflection_in_low_light.jpg
+
+## Carved characters and scenes
+
+The pictures in `assets/friends` and `assets/scenes` were made for this site with ChatGPT. The typeface Alfa Slab One is under the SIL Open Font License.

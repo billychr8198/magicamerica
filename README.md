@@ -28,6 +28,7 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | `firestore.rules` | Rules to paste into Firestore |
 | `js/words.js` | Rewards, indicators, holidays, daily lines |
 | `assets/img` | 315 photos |
+| `assets/friends`, `assets/scenes` | The carved eagle, animals, objects, parade and the twelve monthly scenes |
 | `assets/audio` | Three tunes and the sounds |
 | `CREDITS.md` | Source page of every photo |
 
@@ -36,3 +37,15 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 The site can keep your year in an account of your own through Firebase. This is off until you add your Firebase values. `FIREBASE-SETUP.md` has the steps.
 
 Without an account, your lists are stored only in your browser. *Settings > Save a backup* keeps a copy in both cases.
+
+## The eagle
+
+The eagle on the Today page follows your list. It grows at 100 and at 200 cards. The young eagle has five moods, and the two older ones have one picture each so far.
+
+To add a mood, save a transparent picture as `assets/friends/eagle-teen-proud.webp` (or `eagle-adult-tired.webp`, and so on) and add the mood to `have` in the `EAGLE` block of `js/words.js`. The moods are `tired`, `unsure`, `steady`, `proud` and `flying`.
+
+## The Private tab
+
+One yes-or-no answer a day. No adds 5 gems and yes takes 5. The amount is `HABIT` at the top of `js/store.js`. The answers are saved like your lists, so they are in your backup and your account, and they are left out of the progress report.
+
+After a change to a file in `js` or `css`, raise the number after `?v=` in `index.html`, so that browsers load the new file at once.

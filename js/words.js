@@ -58,6 +58,12 @@ window.LINES=[
  'Things look worse late at night. Look again in the morning.',
  'Help one person today, and put it on the list so it counts.',
  'There is still time. That has been true every day so far.'];
+/* The eagle. It has five moods while it is young. For the two older ages there is one picture each so far.
+   To add more, save them as assets/friends/eagle-teen-proud.webp and so on, and put the mood in the list. */
+window.EAGLE={ages:[['young',0,'Fledgling'],['teen',100,'Half grown'],['adult',200,'Grown up']],moods:['tired','unsure','steady','proud','flying'],
+ have:{young:['tired','unsure','steady','proud','flying'],teen:['steady'],adult:['steady']},
+ first:['One down. The first one is the hardest.','Good start. Keep the wind under you.'],half:['More than half of it is behind you.','You are over the ridge now.'],last:['One more, and the card of the day is yours.'],all:['That is the whole list. Finish the day when you are ready.'],
+ no:['Noted. Five gems for you.','Written down. The row grows by one.'],yes:['Noted. Thank you for keeping an honest record.','Written down. Tomorrow is a new square.']};
 window.HOWDAY={
  great:['It went well','Good. Write down one thing that made it work while you still remember. That note is how a good day becomes a habit.'],
  mixed:['It was mixed','Mixed is what most real progress looks like. Pick the one task that still matters, give it a time tomorrow morning, and let the rest go.'],
@@ -78,4 +84,5 @@ window.FAQ=[
  ['How do the indicators grow?','Each day changes all eight by the same percentage, and each change builds on the last one, like compound interest. A perfect year multiplies them by almost nine. The starting figures are real, and everything after that is a game.'],
  ['Can I start later in the year?','Yes. Set your first day in Settings. Days before it do not count against you, and their cards can be opened with gems.'],
  ['Can I correct a past day?','Yes. Open the day from the flag or the calendar and change its list. Gems, indicators and cards are worked out again from your lists.'],
+ ['What is the Private tab?','A tracker with one yes-or-no answer a day about masturbation. No adds five gems and yes takes five, and an empty day changes nothing. The answers are kept with your lists and in your backup. They are left out of the progress report and its table.'],
  ['Where is my data?','Without an account, only in this browser on this device. When you sign in with the button at the top, your lists, notes, cards and pictures are also kept in your account and show up on your other devices. You can save a backup in Settings either way.']];

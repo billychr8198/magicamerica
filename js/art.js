@@ -20,16 +20,7 @@ const M={
  racing:['#5B6675','#2A313C',`<g>${Array.from({length:32},(_,i)=>{const c=i%8,r=i/8|0;return (c+r)%2?'':`<path d="M${c*50} ${60+r*50}h50v50h-50z" fill="#fff"/>`}).join('')}${Array.from({length:32},(_,i)=>{const c=i%8,r=i/8|0;return (c+r)%2?`<path d="M${c*50} ${60+r*50}h50v50h-50z" fill="#0B1B33"/>`:''}).join('')}</g><path d="M0 260h400v70H0z" fill="#1779A6"/>`]};
 const poster=c=>{const [a,b,m]=M[c.motif]||M.track;const n=c.num,fs=n.length>4?124:n.length>2?160:c.motif==='football'?190:230;
  return `<svg viewBox="0 0 400 420" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${c.num}, ${c.lab}"><rect width="400" height="420" fill="${a}"/>${m}<g transform="translate(200 ${n.length>4?260:n.length>2?272:c.motif==='football'?283:298})" text-anchor="middle" font-family="Big Shoulders,Arial Narrow,sans-serif" font-weight="900" font-size="${fs}"><text fill="none" stroke="${b}" stroke-width="22" stroke-linejoin="round">${n}</text><text fill="#fff">${n}</text></g></svg>`};
-const EM={
- states:star(50,50,42),
- parks:`<path d="M50 8L74 42H64L84 70H57V92H43V70H16L36 42H26z" fill="#fff"/>`,
- universities:`<path d="M50 20L96 40 50 60 4 40z" fill="#fff"/><path d="M24 54v18c12 12 40 12 52 0V54L50 65z" fill="#fff"/><path d="M90 42v28" stroke="#fff" stroke-width="5"/>`,
- companies:`<path d="M14 92V46h22v46zM40 92V14h24v78zM68 92V34h20v58z" fill="#fff"/>`,
- athletes:`<path d="M26 12h48v22c0 20-10 32-24 32S26 54 26 34zM46 64h8v14h-8zM30 78h40v12H30z" fill="#fff"/><path d="M26 20H12c0 18 6 26 18 28M74 20h14c0 18-6 26-18 28" fill="none" stroke="#fff" stroke-width="6"/>`,
- innovations:`<path d="M50 8c-20 0-32 14-32 31 0 14 9 21 14 31h36c5-10 14-17 14-31C82 22 70 8 50 8zM35 75h30v7H35zM39 86h22v7H39z" fill="#fff"/>`,
- presidents:`<path d="M10 40L50 14l40 26v6H10zM16 50h10v28H16zM34 50h10v28H34zM56 50h10v28H56zM74 50h10v28H74zM8 82h84v9H8z" fill="#fff"/>`,
- art:`<path d="M10 14h80v60H10z" fill="none" stroke="#fff" stroke-width="8"/><path d="M18 68l20-26 14 16 10-10 20 20z" fill="#fff"/><path d="M30 78l-8 16M70 78l8 16" stroke="#fff" stroke-width="6"/>`};
-window.Art={star,starPath,poster,emblem:k=>`<svg class="em" viewBox="0 0 100 100" aria-hidden="true">${EM[k]}</svg>`,
+window.Art={star,starPath,poster,emblem:k=>`<img class="em" src="assets/friends/obj-${k}.webp" alt="" decoding="async">`,
  gem:'<svg class="gem" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l5 6-11 13L1 9z" fill="#F4B831"/><path d="M6 3l3 6 3-6 3 6 3-6M1 9h22M9 9l3 13 3-13" fill="none" stroke="#8A5A05" stroke-width="1.2" stroke-linejoin="round"/></svg>',
  note:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 4l11-2v13.5a3 3 0 1 1-2-2.8V7l-7 1.3v9.2a3 3 0 1 1-2-2.8z"/></svg>',
  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h9M19 6h1M4 12h2M12 12h8M4 18h10M20 18h0"/><circle cx="16" cy="6" r="2.4"/><circle cx="9" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/></svg>'};
