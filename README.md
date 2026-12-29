@@ -49,3 +49,7 @@ To add a mood, save a transparent picture as `assets/friends/eagle-teen-proud.we
 One yes-or-no answer a day. No adds 5 gems and yes takes 5. The amount is `HABIT` at the top of `js/store.js`. The answers are saved like your lists, so they are in your backup and your account, and they are left out of the progress report.
 
 After a change to a file in `js` or `css`, raise the number after `?v=` in `index.html`, so that browsers load the new file at once.
+
+## Zoom
+
+Every photo, portrait, athlete, animal and monthly scene opens in a full-screen viewer. Zoom with the buttons, the mouse wheel, two fingers, a double tap, or the + and - keys, and drag to move. For photos from Wikimedia Commons the viewer also loads the large original from there. Without internet it uses the copy in `assets/img`.

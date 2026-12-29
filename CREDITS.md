@@ -323,3 +323,7 @@ Map: US Census Bureau, through us-atlas (ISC). Typefaces: Big Shoulders and Over
 ## Carved characters and scenes
 
 The pictures in `assets/friends` and `assets/scenes` were made for this site with ChatGPT. The typeface Alfa Slab One is under the SIL Open Font License.
+
+## Portraits
+
+The portraits in `assets/portraits` were supplied by the owner of the site. The carved athletes were made with ChatGPT.
