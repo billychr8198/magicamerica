@@ -1,0 +1,7 @@
+{
+  "name": "magic-reminders",
+  "description": "Sends the reminders of The Magic of America to your phone and computer, also when the app is closed.",
+  "private": true,
+  "type": "module",
+  "scripts": { "deploy": "npx wrangler deploy" }
+}

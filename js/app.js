@@ -16,9 +16,9 @@ const commons=f=>'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(f
 let cur=0,prevIndex={};
 
 /* ---------- small things ---------- */
-function toast(t,act,fn){const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${esc(t)}</span>`;
+function toast(t,act,fn,ms){const d=document.createElement('div');d.className='toast';d.innerHTML=`<span>${esc(t)}</span>`;
   if(act){const b=document.createElement('button');b.type='button';b.textContent=act;b.onclick=()=>{fn();d.remove()};d.append(b)}
-  $('#toasts').append(d);setTimeout(()=>d.remove(),act?7000:3600)}
+  $('#toasts').append(d);setTimeout(()=>d.remove(),ms||(act?7000:3600))}
 const snd={};
 function play(n,v=1){if(!S.S.set.sound)return;try{const a=snd[n]??=new Audio(`assets/audio/${n}.mp3`);a.volume=Math.min(1,S.S.set.vol*v);a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
 let tune=null;
@@ -106,7 +106,7 @@ function pageToday(){const t=S.today();const d=S.day(cur),st=status(cur),h=holid
   else if(t>364&&cur===364)note=`<p class="note">2027 is complete. Your flag is finished, and your full report is on the <a href="#progress">Progress page</a>.</p>`;
   const lineI=(cur*7+3)%LINES.length;
   birdNow='';view.innerHTML=scene(monthOf(cur),`<div class="wrap"><div class="sign"><h1>The Magic <br>of America</h1></div><div class="perch"><p class="say" id="say" aria-live="polite">${esc(LINES[lineI])}</p><button class="bird-btn" id="bird" type="button" data-bird aria-label="The eagle. Press it for another thought."></button></div></div>`,'tall')+`
-  <section class="planner"><div class="wrap">${note}<div class="day-head"><div><h2>${esc(long(cur))}</h2>${h?`<div class="hol">${esc(h)}</div>`:''}</div>
+  <section class="planner"><div class="wrap">${note}<div class="remp" id="remp"></div><div class="day-head"><div><h2>${esc(long(cur))}</h2>${h?`<div class="hol">${esc(h)}</div>`:''}<div class="onday" id="onday"></div></div>
   <div class="day-nav"><button class="btn" data-go="-1" ${cur<=0?'disabled':''}>Day before</button>${cur!==Math.max(0,Math.min(364,t))?'<button class="btn main" data-go="0">Today</button>':''}<button class="btn" data-go="1" ${cur>=364?'disabled':''}>Day after</button></div></div>
   <div class="plan-grid"><div><h3 style="margin-bottom:12px">To-do list</h3>
    <form class="composer" id="add"><input class="what" name="x" placeholder="What will you do?" aria-label="New task" maxlength="300" autocomplete="off"><button class="btn main">Add task</button>
@@ -116,7 +116,7 @@ function pageToday(){const t=S.today();const d=S.day(cur),st=status(cur),h=holid
    <label class="field" style="margin-top:22px"><span>Notes for the day</span><textarea class="journal" id="j" placeholder="What went well? What did you learn?">${esc(d.j)}</textarea></label></div>
   <div><div class="tl-head"><h3>Time blocks, 00.00 to 24.00</h3></div><p style="color:var(--mute);margin-bottom:10px">Click an empty hour to add a block. Drag a block to move it, or pull its edge to change the length.</p><div class="tl" id="tl" tabindex="0" aria-label="Time blocks"><div class="tl-in" id="tlin"></div></div></div></div></div></section>
   <div class="plank"></div><section class="year"><div class="wrap"><div><h2>Your year</h2><div class="frame">${flag()}</div><p class="flag-cap" id="flagcap"></p></div><div class="sleeve" id="sleeve"></div></div></section>`;
-  bird();list();timeline();score();sleeve();flagCap();
+  bird();list();timeline();score();sleeve();flagCap();remDraw();
   const now=nowMin();const ft=d.t.filter(x=>x.s!=null).map(x=>x.s).sort((a,b)=>a-b)[0];$('#tl').scrollTop=Math.max(0,(cur===t&&!S.practice?now:ft??420)*52/60-120)}
 function flagCap(){const r=S.calc(),t=S.today();const n=r.log.filter(l=>l.k===4).length;$('#flagcap').textContent=r.log.length?`${n} full ${n===1?'day':'days'} so far. Each piece of a stripe is one day, and each star is a state that you have collected.`:'This is your year. Each piece of a stripe is one day, and each star is a state. Both fill in as you go.'}
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -138,11 +138,12 @@ function lanes(ts){const b=ts.filter(t=>t.s!=null).map(t=>({t,s:t.s,e:t.e!=null&
 const PX=52/60;
 function timeline(){let h='';for(let i=0;i<=24;i++)h+=`<span class="tl-h" style="top:${i*52}px">${p2(i)}.00</span>`;
   h+='<div class="tl-area" id="area">'+lanes(S.day(cur).t).map(({t,s,e,l,n})=>`<div class="blk${t.d?' done':''}" data-blk="${t.id}" style="background-color:${colorOf(t.c)};top:${s*PX}px;height:${Math.max(17,(e-s)*PX)}px;left:${l/n*100}%;width:calc(${100/n}% - 2px)" tabindex="0" role="button" aria-label="${esc(t.x)}, ${hm(s)} to ${hm(e)}. Arrow keys move it by 5 minutes."><i class="g t"></i>${esc(t.x)}${(e-s)*PX>34?`<small>${hm(s)} to ${hm(e)}${t.p&&S.sub(t.p)?', '+esc(S.sub(t.p).t):''}</small>`:''}<i class="g b"></i></div>`).join('')+'</div>';
+  (remMap()[S.iso(cur)]||[]).filter(q=>q.s!=null).forEach(q=>{const ap=q.k==='appointment',e=ap?(q.e>q.s?q.e:q.s+60):q.s;h+=`<button type="button" class="tlr${ap?' ap':''}${q.dn?' over':''}" data-rem="${q.id}" style="--c:${remColor(q)};top:${q.s*PX}px;${ap?`height:${Math.max(22,(Math.min(1440,e)-q.s)*PX)}px`:''}"><span>${esc(q.t)}${ap?'':' is due'}</span></button>`});
   if(cur===S.today()&&!S.practice)h+=`<div class="nowline" style="top:${nowMin()*PX}px"></div>`;$('#tlin').innerHTML=h}
 function sleeve(){const c=S.byDay[cur],r=S.calc(),g=r.got.has(c.id),miss=S.missed(c),kind=CATS[c.cat].one;
   $('#sleeve').innerHTML=g?front(c)+`<div><h2>${esc(c.name)} is yours</h2><p>${esc(c.text[0])} ${esc(c.text[6])}</p><button class="btn" data-card="${c.id}">Read the card</button></div>`
   :back(c,short(cur))+`<div><h2>${miss?'This card is still waiting':'Today’s card is '+kind}</h2><p>${miss?`You can open it with ${S.PRICE} gems. You have ${r.gems}.`:'Finish the whole list and it turns over. If the day goes differently, the card waits in your collection and you can open it later with gems.'}</p>${miss?`<button class="btn" data-buy="${c.id}" ${r.gems<S.PRICE?'disabled':''}>Open for ${S.PRICE} gems</button>`:''}</div>`;hydrate($('#sleeve'))}
-const ref=say=>{bird(say);list();timeline();score();sleeve();chrome();const f=$('#flag');if(f)f.outerHTML=flag();flagCap()};
+const ref=say=>{bird(say);list();timeline();score();sleeve();chrome();remDraw();const f=$('#flag');if(f)f.outerHTML=flag();flagCap()};
 
 function tick(id,btn){const st=status(cur);if(st==='future'){toast('You can tick tasks once this day arrives.');return}const was=S.calc();const d=S.edit(cur),t=d.t.find(x=>x.id===id);if(!t)return;t.d=!t.d;S.save();play(t.d?'check':'uncheck',.7);ref(t.d&&st==='open'?cheer():'');$(`[data-tick="${id}"]`)?.focus();
   if(st==='open'&&d.t.length&&d.t.every(x=>x.d))toast('The whole list is done.','Finish the day',finish);
@@ -165,15 +166,17 @@ view.addEventListener('pointerup',drop);view.addEventListener('pointercancel',dr
 
 /* ---------- Calendar ---------- */
 let mon=0;
-function pageCal(){const t=S.today(),r=S.calc(),st=S.MST[mon],n=S.MLEN[mon],lead=(new Date(Date.UTC(2027,mon,1)).getUTCDay()+6)%7;let h='';
+function pageCal(){const t=S.today(),r=S.calc(),st=S.MST[mon],n=S.MLEN[mon],lead=(new Date(Date.UTC(2027,mon,1)).getUTCDay()+6)%7;let h='';remRoll();const RM=remMap();
   ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d=>h+=`<div class="wd">${d}</div>`);for(let i=0;i<lead;i++)h+='<div></div>';
-  for(let d=0;d<n;d++){const i=st+d,c=S.byDay[i],g=r.got.has(c.id),k=S.counts(i),q=k?S.tierOf(i).k:-1,ts=S.day(i).t,ho=holiday(i);
+  for(let d=0;d<n;d++){const i=st+d,R=RM[S.iso(i)]||[],c=S.byDay[i],g=r.got.has(c.id),k=S.counts(i),q=k?S.tierOf(i).k:-1,ts=S.day(i).t,ho=holiday(i);
     const line=g?esc(c.name):k?`${Math.round(S.pct(i))}% done`:ts.length?`${ts.length} ${ts.length===1?'task':'tasks'} planned`:'';
-    h+=`<button class="cell${g?' pic':''}${i===t?' now':''}${k&&q<2?' miss':''}" data-day="${i}" aria-label="${esc(long(i))}. ${line}">${g?`<span class="ph${c.cat==='athletes'?' sport':''}">${pic(c)}</span>`:''}<span class="d">${d+1}</span>${ho?`<span class="h">${esc(ho)}</span>`:''}<span class="s">${line}</span></button>`}
+    h+=`<button class="cell${g?' pic':''}${i===t?' now':''}${k&&q<2?' miss':''}" data-day="${i}" aria-label="${esc(long(i))}. ${line}${R.map(q=>`. ${REMTYPES[q.k][0]}: ${esc(q.t)}`).join('')}">${g?`<span class="ph${c.cat==='athletes'?' sport':''}">${pic(c)}</span>`:''}<span class="d">${d+1}</span>${ho?`<span class="h">${esc(ho)}</span>`:''}<span class="s">${line}</span>${R.length?`<span class="crs">${R.slice(0,R.length>3?2:3).map(q=>`<i class="${q.dn?'over':isLate(q)&&!q.ghost?'late':''}" style="--c:${remColor(q)}"><b>${esc(q.t)}</b></i>`).join('')}${R.length>3?`<u>+${R.length-2}</u>`:''}</span>`:''}</button>`}
+  const first=S.iso(st),lastd=S.iso(st+n-1),RL=S.rem().filter(q=>(q.d>=first||!mon)&&(q.d<=lastd||mon===11)).sort(remSort);
   const L=r.log.filter(l=>l.i>=st&&l.i<st+n),full=L.filter(l=>l.k===4).length;
   view.innerHTML=scene(mon,`<div class="wrap"><div class="sign"><h1>${S.MONTHS[mon]} 2027</h1><p>${L.length?`${L.length} ${L.length===1?'day':'days'} counted, ${full} of them full.`:'Days that you finish turn into the picture on their card.'}</p></div></div>`)+`<section class="page"><div class="wrap">
   <div class="months" role="group" aria-label="Month">${S.MONTHS.map((m,i)=>`<button data-mon="${i}" aria-pressed="${i===mon}" aria-label="${m}">${m.slice(0,3)}</button>`).join('')}</div><div class="cal">${h}</div>
-  <div class="key"><span>A picture means that the card is yours.</span><span>A gold frame marks today.</span><span>Click a day to open its list.</span></div></div></section>`}
+  <div class="key"><span>A picture means that the card is yours.</span><span>A gold frame marks today.</span><span>Click a day to open its list.</span>${Object.values(REMTYPES).map(v=>`<span class="rkey"><i style="background:${v[1]}"></i>${v[0]}</span>`).join('')}</div>
+  <div class="remhead big"><h2>Deadlines and appointments</h2><p>${S.MONTHS[mon]}</p><div class="row"><button type="button" class="btn small bellb${Bell.state()==='on'?' on':''}" data-bell>${BELLI}${Bell.state()==='on'?'Notifications on':'Turn on notifications'}</button><button type="button" class="btn small main" data-remnew>Add</button></div></div>${RL.length?`<ul class="rems">${RL.map(q=>remRow(q,1)).join('')}</ul>`:`<p class="fine">Nothing with a date in ${S.MONTHS[mon]} yet.</p>`}</div></section>`}
 
 /* ---------- Collection ---------- */
 const flt={cat:'all',show:'all',q:''};
@@ -408,6 +411,101 @@ function townFill(n){const t=Math.max(0,S.today()),a=S.day(t).m===2?t+1:t;let la
 document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;if(x=q('[data-tcard]'))townDlg(+x.dataset.tcard);else if(x=q('[data-tsee]')){const i=+x.dataset.tsee;dlg.close();$('#town').scrollIntoView({block:'center',behavior:'smooth'});setTimeout(()=>Town.show(i),350)}else if(x=q('[data-tfill]')){if(S.practice)townFill(+x.dataset.tfill)}else if(q('[data-tbuild]')){if(S.build()){chrome();still(pagePriv)}else toast(`You need ${S.TPRICE} gems for this house.`)}});
 function answer(v){const d=S.edit(pd),was=S.calc().gems;if(d.m===v)return;d.m=v;S.save();const dg=S.calc().gems-was;psay=v?pickOne(EAGLE[v===2?'no':'yes']):'The answer is gone. You can fill it in again.';play(v===2?'check':'uncheck',.7);chrome();still(pagePriv,`[data-ans="${v}"]`);hop($('#pbird'));if(v===1&&!dg)toast('You had no gems, so none were taken.')}
 
+/* ---------- reminders: deadlines and appointments ---------- */
+const BELLI='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500a1.700 1.700 0 0 1 1.700 1.900 6 6 0 0 1 4.300 5.800v4.300l1.800 2.700v1H4.200v-1L6 14.500v-4.300a6 6 0 0 1 4.300-5.800A1.700 1.700 0 0 1 12 2.500zM9.500 19.500h5a2.500 2.500 0 0 1-5 0z"/></svg>';
+let remAll=false;
+const remNow=()=>{const n=new Date();return S.practice?+new Date(2027,0,1+S.today(),n.getHours(),n.getMinutes()):+n};
+const remDay=q=>S.idx(q.d),remEnd=q=>q.k==='appointment'&&q.s!=null?Bell.at(q.d,q.e>q.s?q.e:q.s+60):Bell.due(q);
+const isLate=q=>!q.dn&&q.k!=='appointment'&&Bell.due(q)<remNow(),isOver=q=>q.k==='appointment'&&remEnd(q)<remNow();
+const remSort=(a,b)=>a.d<b.d?-1:a.d>b.d?1:(a.s??1440)-(b.s??1440)||a.o-b.o;
+/* an appointment that repeats moves on by itself */
+function remRoll(){for(const q of S.rem())if(q.r&&!q.dn&&isOver(q)){let d=q.d,g=0;while(g++<400&&remEnd({...q,d})<remNow())d=S.nextDate({...q,d});if(d!==q.d)S.setRem(q.id,{d})}}
+const remColor=q=>REMTYPES[q.k][1];
+function remWhen(q){const n=remDay(q)-S.today(),left=Math.round((Bell.due(q)-remNow())/6e4),t=q.s==null?'':` at ${hm(q.s)}${q.e>q.s?' to '+hm(q.e):''}`,wd=S.fmt(remDay(q),{weekday:'long'}),far=S.fmt(remDay(q),{weekday:'short',month:'short',day:'numeric'});
+  if(isLate(q))return n===0?`today${t}, ${left<=-60?Math.floor(-left/60)+' h':-left+' min'} late`:n===-1?`yesterday${t}`:`${-n} days late`;
+  if(n===0)return`today${t}${q.s!=null&&left>0?`, in ${left>=60?fh(left-left%5):left+' min'}`:''}`;return n===1?`tomorrow${t}`:n<7&&n>0?`${wd}${t}, in ${n} days`:`${far}${t}${n>0&&n<60?`, in ${n} days`:''}`}
+/* work that a deadline still needs, and how much of it belongs to today */
+function remWork(q){if(!q.h||q.dn)return null;let done=0,plan=0;const t=S.today();for(const k in S.S.days)for(const x of S.S.days[k].t)if(x.r===q.id&&x.s!=null&&x.e>x.s){if(x.d)done+=x.e-x.s;if(S.idx(k)===Math.max(0,t))plan+=x.e-x.s}
+  const left=Math.max(0,q.h-done),days=Math.max(1,remDay(q)-t+(q.s!=null&&q.s<720&&remDay(q)>t?0:1)),share=Math.min(left,Math.max(15,Math.ceil(left/days/15)*15));return{done,left,days,share,plan}}
+const remListed=q=>S.day(clampToday()).t.some(x=>x.r===q.id);
+const remLink=q=>/^https?:\/\//.test(q.l)?`<a href="${esc(q.l)}" target="_blank" rel="noopener">Open the link</a>`:q.l&&q.k==='appointment'?`<a href="https://maps.apple.com/?q=${encodeURIComponent(q.l)}" target="_blank" rel="noopener">${esc(q.l)}</a>`:esc(q.l);
+function remRow(q,cal){const i=remDay(q),late=isLate(q),n=i-S.today(),w=remWork(q),k=REMTYPES[q.k],over=q.dn||isOver(q);
+  return`<li class="rem${late?' late':n<=0?' now':n<=2?' soon':''}${over?' over':''}" data-rid="${q.id}"><span class="rtile" aria-hidden="true"><i>${S.fmt(i,{weekday:'short'})}</i><b>${S.fmt(i,{day:'numeric'})}</b><i>${S.fmt(i,{month:'short'})}</i></span>
+  <div class="rbody"><button type="button" class="rname" data-rem="${q.id}">${esc(q.t)}</button><p><em style="background:${remColor(q)}">${k[0]}</em> ${q.dn?`Done. Was ${k[2]||'on'} ${S.fmt(i,{month:'short',day:'numeric'})}`:`<b>${esc((s=>s[0].toUpperCase()+s.slice(1))(remWhen(q)))}</b>`}${q.p&&S.sub(q.p)?`<span>${esc(S.sub(q.p).t)}</span>`:''}${q.r?`<span>${REPEATS[q.r]}</span>`:''}${q.l?`<span>${remLink(q)}</span>`:''}</p>
+  ${w?`<p class="rwork"><span class="rbar" role="img" aria-label="${fh(w.done)} of ${fh(q.h)} done"><i style="width:${Math.min(100,w.done/q.h*100)}%"></i></span><span>${fh(w.done)} of ${fh(q.h)}.</span> <span>${!w.left?'The planned work is done.':w.plan>=Math.min(w.share,w.left)?'Today’s part is in your list.':late?`${fh(w.left)} left.`:`Do <b>${fh(w.share)}</b> today to stay on time.`}</span></p>`:''}</div>
+  ${q.k==='appointment'?'':`<div class="ract">${!q.dn&&!cal&&(w?w.left&&w.plan<Math.min(w.share,w.left):!remListed(q))?`<button type="button" class="btn small" data-rplan="${q.id}">${S.today()<0?'Add to January 1':'Add to today’s list'}</button>`:''}<button type="button" class="star" role="checkbox" aria-checked="${!!q.dn}" data-rdone="${q.id}" aria-label="${q.dn?'Mark as not done':'Mark as done'}: ${esc(q.t)}"><svg viewBox="0 0 32 32"><path d="${Art.starPath(16,17,14)}"/></svg></button></div>`}</li>`}
+/* the panel on Today. It always looks from the real today, also when another day is open. */
+function remDraw(){const e=$('#remp');if(!e)return;remRoll();const t=S.today(),L=S.rem().filter(q=>!q.dn&&!isOver(q)).sort(remSort),near=L.filter(q=>remDay(q)-t<=14),show=remAll?L:near.slice(0,6),rest=L.length-show.length,late=L.filter(isLate).length,td=L.filter(q=>remDay(q)===t&&!isLate(q)).length,b=Bell.state()==='on';
+  const nx=!near.length&&L[0],h=`<div class="remhead"><h3>Deadlines and appointments</h3><p>${late||td?[late?`<b class="bad">${late} late</b>`:'',td?`${td} today`:''].filter(Boolean).join(', '):near.length?`${near.length} in the next two weeks`:nx?`Nothing in the next two weeks. After that: ${esc(nx.t)}, ${esc(S.fmt(remDay(nx),{month:'long',day:'numeric'}))}.`:'Write down what has a date, and you are reminded in time.'}</p>
+  <div class="row"><button type="button" class="btn small bellb${b?' on':''}" data-bell>${BELLI}${b?'Notifications on':'Turn on notifications'}</button><button type="button" class="btn small main" data-remnew>Add</button></div></div>${show.length?`<ul class="rems">${show.map(q=>remRow(q)).join('')}</ul>`:''}${rest>0||remAll&&L.length>near.slice(0,6).length?`<button type="button" class="link" data-remall>${remAll?'Show fewer':`Show ${rest} more`}</button>`:''}`;
+  if(e._h!==h){const f=document.activeElement,k=e.contains(f)?['data-rdone','data-rem','data-rplan'].map(a=>f.getAttribute(a)&&`[${a}="${f.getAttribute(a)}"]`).find(Boolean):'';e.innerHTML=h;e._h=h;if(k)$(k,e)?.focus({preventScroll:true})}
+  const o=$('#onday');if(o){const D=remMap()[S.iso(cur)]||[];o.innerHTML=cur!==t&&D.length?D.map(chip).join(''):''}}
+const chip=q=>`<button type="button" class="rchip${q.dn?' over':''}" data-rem="${q.id}" style="--c:${remColor(q)}">${q.s!=null?`<b>${hm(q.s)}</b> `:''}${esc(q.t)}</button>`;
+/* all dates of the year that have something, with the coming dates of what repeats */
+function remMap(){const m={};for(const q of S.rem()){(m[q.d]??=[]).push(q);if(q.r&&!q.dn){let c={...q};for(let k=0;k<60;k++){c={...c,d:S.nextDate(c),ghost:true};if(c.d>'2027-12-31')break;(m[c.d]??=[]).push(c)}}}for(const k in m)m[k].sort(remSort);return m}
+function remAfter(){chrome();if(page==='today'){remDraw();timeline()}else if(page==='calendar')still(pageCal)}
+function remDone(id){const q=S.oneRem(id);if(!q)return;const old={d:q.d,dn:q.dn};if(q.dn){S.setRem(id,{dn:0});remAfter();return}
+  if(q.r){let d=S.nextDate(q);const t=S.iso(S.today());while(d<t)d=S.nextDate({...q,d});S.setRem(id,{d})}else S.setRem(id,{dn:Date.now()});play('check');remAfter();
+  toast(q.r?`Done. The next one is on ${S.fmt(S.idx(q.d),{month:'long',day:'numeric'})}.`:'Done.','Undo',()=>{S.setRem(id,old);remAfter()})}
+/* put today's part of a deadline into the list, in the first free time of the day */
+function freeSlot(i,len){const n=remNow(),d=new Date(n),from=i===S.today()?Math.max(480,Math.ceil((d.getHours()*60+d.getMinutes()+5)/15)*15):540,B=[...S.day(i).t.filter(t=>t.s!=null).map(t=>[t.s,t.e>t.s?t.e:t.s+30]),...(remMap()[S.iso(i)]||[]).filter(q=>q.k==='appointment'&&q.s!=null).map(q=>[q.s,q.e>q.s?q.e:q.s+60])].sort((a,b)=>a[0]-b[0]);let s=from;for(const [a,b] of B){if(a-s>=len)break;s=Math.max(s,Math.ceil(b/15)*15)}return s+len<=1380?s:null}
+function remPlan(id){const q=S.oneRem(id);if(!q)return;let i=clampToday();if(status(i)==='closed'&&i<364)i++;const w=remWork(q),len=w?Math.min(180,Math.max(15,w.share-w.plan>0?w.share-w.plan:w.share)):0,s=len?freeSlot(i,len):null,L=S.cats(),c=(L.find(x=>x.id===(q.p||q.k==='assignment'?'study':''))||L.find(x=>x.h&&q.h)||L.find(x=>x.id===firstCat())).id,t={id:S.uid(),x:q.t,s,e:s==null?null:s+len,c,p:q.p,r:q.id,d:false,o:Date.now()};
+  S.edit(i).t.push(t);S.save();cur=i;pageToday();chrome();$(`#todo [data-id="${t.id}"]`)?.scrollIntoView({block:'center',behavior:'smooth'});toast(s!=null?`In your list, ${hm(s)} to ${hm(s+len)}.`:len?'In your list. There was no free time left, so choose one yourself.':'In your list.','Undo',()=>{const T=S.edit(i).t,k=T.findIndex(x=>x.id===t.id);if(k>=0){T.splice(k,1);S.save();if(page==='today')ref()}})}
+/* the form */
+let rf=null;
+function remForm(id,date){const q=id?S.oneRem(id):null,L=S.subs();if(id&&!q)return;if(q?.p&&!L.some(x=>x.id===q.p)&&S.sub(q.p))L.push(S.sub(q.p));rf={id,k:q?.k||'assignment',a:q?[...q.a]:[...REMTYPES.assignment[3]],own:!!q};
+  const tv=m=>m==null?'':p2(m/60|0)+':'+p2(m%60);
+  openDlg(`<form class="in rform" id="rform"><h2>${q?'Change the reminder':'New reminder'}</h2>
+  <div class="rtypes" role="group" aria-label="Type">${Object.entries(REMTYPES).map(([k,v])=>`<button type="button" data-rk="${k}" style="--c:${v[1]}">${v[0]}</button>`).join('')}</div>
+  <label class="field"><span>What is it?</span><input type="text" name="t" maxlength="140" autocomplete="off" value="${esc(q?.t||'')}" placeholder="Economics essay"></label>
+  <div class="rgrid"><label class="field"><span id="rdl">Due date</span><input type="date" name="d" min="2026-12-01" max="2028-12-31" value="${q?.d||date}"></label><label class="field"><span id="rsl">Time</span><input type="time" name="s" value="${tv(q?.s)}"></label><label class="field" id="ruf"><span>Until</span><input type="time" name="e" value="${tv(q?.e)}"></label></div>
+  <div class="field"><span>Remind me</span><div class="ralerts" id="ralerts"></div><small id="rprev" aria-live="polite"></small></div>
+  <div class="rgrid two"><label class="field"><span>Course or project</span><select name="p"><option value="">None</option>${L.map(x=>`<option value="${x.id}"${q?.p===x.id?' selected':''}>${esc(x.t)}</option>`).join('')}</select></label><label class="field"><span>Repeat</span><select name="r"><option value="">Never</option>${Object.entries(REPEATS).map(([k,v])=>`<option value="${k}"${q?.r===k?' selected':''}>${v}</option>`).join('')}</select></label></div>
+  <label class="field" id="rhf"><span>Hours of work it needs</span><input type="number" name="h" min="0" max="500" step="0.5" inputmode="decimal" value="${q?.h?q.h/60:''}" placeholder="6"><small>Optional. The page then tells you how much to do each day.</small></label>
+  <label class="field"><span id="rll">Link</span><input type="text" name="l" maxlength="300" autocomplete="off" value="${esc(q?.l||'')}"></label>
+  <label class="field"><span>Notes</span><textarea name="n" rows="3" maxlength="2000">${esc(q?.n||'')}</textarea></label>
+  <p class="rerr" id="rerr" role="alert"></p><div class="row"><button class="btn main">Save</button>${q?`<button type="button" class="btn" data-rcal="${q.id}">Add to phone calendar</button><button type="button" class="btn" data-rdel="${q.id}">Delete</button>`:''}</div></form>`,true);
+  remForm2();if(!q&&!matchMedia('(pointer:coarse)').matches)$('#rform [name=t]').focus()}
+const tmin=v=>{const m=/^(\d\d):(\d\d)/.exec(v||'');return m?+m[1]*60+ +m[2]:null};
+function remRead(){const f=$('#rform'),k=rf.k,ap=k==='appointment',s=tmin(f.s.value),e=ap?tmin(f.e.value):null,d=f.d.value;return{t:f.t.value.trim(),k,d,s,e:s!=null&&e>s?e:null,l:f.l.value.trim(),n:f.n.value.trim(),p:f.p.value,r:f.r.value,rm:+d.slice(8)||0,h:ap?0:Math.round(Math.min(500,Math.max(0,parseFloat(f.h.value.replace(',','.'))||0))*60),a:Object.keys(ALERTS).filter(c=>rf.a.includes(c))}}
+function remForm2(){const q=remRead(),ap=q.k==='appointment';$$('[data-rk]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.rk===q.k));$('#rdl').textContent=ap?'Date':'Due date';$('#rsl').textContent=ap?'From':'Time';$('#ruf').hidden=!ap;$('#rhf').hidden=ap;$('#rll').textContent=ap?'Place or link':'Link';$('.rgrid').classList.toggle('three',ap);
+  $('#ralerts').innerHTML=Object.entries(ALERTS).sort((a,b)=>b[1][2]-a[1][2]||b[1][1]-a[1][1]).filter(([,v])=>q.s!=null||v[2]||!v[1]).map(([k,v])=>`<button type="button" data-ra="${k}" aria-pressed="${rf.a.includes(k)}">${k==='0'?(q.s==null?'That morning':ap?'When it starts':'When it is due'):v[0]}</button>`).join('');
+  const T=q.d?Bell.times(q).filter(x=>x[1]>Date.now()):[];$('#rprev').textContent=!q.d?'':T.length?'Rings '+T.map(([,t])=>{const d=new Date(t);return new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric'}).format(d)+' at '+hm(d.getHours()*60+d.getMinutes())}).join(', ')+'.':rf.a.length?'All of these times have passed.':'No notification. It still shows on Today and in the calendar.'}
+function remSave(){const q=remRead(),er=$('#rerr');if(!q.t){er.textContent='Write what it is first.';$('#rform [name=t]').focus();return}if(!q.d){er.textContent='Choose a date.';return}const o=rf.id&&S.oneRem(rf.id);if(o&&o.r===q.r&&o.d===q.d)q.rm=o.rm;S.setRem(rf.id||null,{...q,...(o&&o.dn&&q.d>=S.iso(S.today())&&q.d!==o.d?{dn:0}:{})});dlg.close();remAfter();
+  const on=Bell.state()==='on';toast(!q.a.length||on&&(Bell.server()||S.practice)?'Saved.':on?'Saved. Notifications come while the app is open.':'Saved. Notifications are off.',!q.a.length||on&&(Bell.server()||S.practice)?null:on?'Set up':'Turn on',bellDlg)}
+/* a file that the Calendar app of a phone or computer can open, with the same alerts */
+function remIcs(L){const e=s=>String(s).replace(/([\\;,])/g,'\\$1').replace(/\r?\n/g,'\\n'),day=d=>d.replace(/-/g,''),dt=(d,m)=>`${day(d)}T${p2(m/60|0)}${p2(m%60)}00`,st=new Date().toISOString().replace(/[-:]|\.\d+/g,''),o=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//The Magic of America//EN','CALSCALE:GREGORIAN'];
+  for(const q of L){const ap=q.k==='appointment',end=q.s==null?null:ap?Math.min(1439,q.e??q.s+60):q.s;o.push('BEGIN:VEVENT',`UID:${q.id}@magicamerica`,'DTSTAMP:'+st,q.s==null?'DTSTART;VALUE=DATE:'+day(q.d):'DTSTART:'+dt(q.d,q.s));if(end!=null)o.push('DTEND:'+dt(q.d,end));o.push('SUMMARY:'+e(q.t+(ap?'':' (due)')));if(q.l)o.push((/^https?:/.test(q.l)?'URL:':'LOCATION:')+(/^https?:/.test(q.l)?q.l:e(q.l)));if(q.n)o.push('DESCRIPTION:'+e(q.n));if(q.r)o.push('RRULE:FREQ='+(q.r==='month'?'MONTHLY':'WEEKLY'+(q.r==='week2'?';INTERVAL=2':'')));
+    const base=Bell.at(q.d,q.s??0);for(const [,t] of Bell.times(q)){const m=Math.round((t-base)/6e4);o.push('BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(q.t),`TRIGGER:${m<0?'-':''}PT${Math.abs(m)}M`,'END:VALARM')}o.push('END:VEVENT')}
+  o.push('END:VCALENDAR');return o.map(l=>{const c=[];let b='';for(const ch of l){if(new TextEncoder().encode(b+ch).length>73){c.push(b);b=' '+ch}else b+=ch}c.push(b);return c.join('\r\n')}).join('\r\n')+'\r\n'}
+async function remCal(L,name){const f=new File([remIcs(L)],name+'.ics',{type:'text/calendar'});if(Bell.ios()&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}down(name+'.ics',await f.text(),'text/calendar;charset=utf-8')}
+/* the notifications of this device, and the small server that reaches it while the app is closed */
+function bellDlg(msg=''){const st=Bell.state(),sv=Bell.server(),I=Bell.info,o=S.rem().filter(q=>!q.dn&&!isOver(q)).length,nx=Bell.list()[0],nt=nx&&new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric'}).format(new Date(nx.at))+' at '+hm(new Date(nx.at).getHours()*60+new Date(nx.at).getMinutes());
+  const one=st==='home'?'<p>On an iPhone or iPad, notifications only work in the app on your Home Screen. Open <b>Magic of America</b> from there and press the bell again.</p><p class="fine">Not on your Home Screen yet? In Safari, press Share, then Add to Home Screen.</p>':st==='no'?'<p>This browser cannot show notifications for this site. Safari 18.5 or newer, Chrome, Edge and Firefox can.</p>':st==='blocked'?`<p>Notifications are blocked for this app. ${Bell.ios()?'Open Settings on your phone, then Notifications, then Magic of America, and switch them on.':'On a Mac, open System Settings, then Notifications, choose Magic of America, and allow them. In a browser tab, use the site settings next to the address.'}</p>`:st==='on'?`<p class="okline"><b>On for this device.</b> ${sv?'They also arrive while the app is closed.':'For now, only while the app is open.'}</p><div class="row"><button class="btn small" data-belltest>Send a test</button><button class="btn small" data-belloff>Turn off here</button></div>`:'<p>Allow notifications on this phone or computer. Do this once on each device.</p><button class="btn main" data-bellon>Turn on for this device</button>';
+  openDlg(`<div class="in belld"><h2>Notifications</h2>${S.practice?'<p class="note">This is the practice year. Notifications always follow your real year.</p>':''}
+  <section><h3>1. This device</h3>${one}</section>
+  <section><h3>2. When the app is closed</h3>${sv?`<p class="okline"><b>${Bell.err?'Connected, but not answering now.':'Your reminder server is connected.'}</b> ${esc(Bell.err)}${I&&!Bell.err?`${I.devices} ${I.devices===1?'device':'devices'}, ${I.waiting} ${I.waiting===1?'notification':'notifications'} waiting.`:''}</p>${nx?`<p>Next: ${esc(nx.title)}, ${esc(nt)}.</p>`:''}<button class="link" data-bellcut>Disconnect the server</button>`
+   :`<p>A closed app cannot wake itself up. A small free server in your own Cloudflare account does that. You set it up once, in about five minutes.</p><ol><li><a class="btn small" href="https://deploy.workers.cloudflare.com/?url=https://github.com/billychr8198/magicamerica/tree/main/notify-server" target="_blank" rel="noopener">Create my server</a> and follow the steps there.</li><li>Open the address that ends in <b>workers.dev</b> and copy it.</li><li><label for="bellu">Paste it here:</label><div class="row"><input type="url" id="bellu" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://magic-reminders.your-name.workers.dev"><button class="btn small main" data-bellgo>Connect</button></div></li></ol>`}
+   ${Cloud.ready&&!S.acct?'<p class="fine">Sign in to your account on both devices, so that your phone and your Mac know the same reminders.</p>':''}</section>
+  <section><h3>Other ways</h3><label class="field"><span>Morning reminders come at</span><select id="bellm">${[360,390,420,450,480,510,540,570,600,660,720].map(m=>`<option value="${m}"${m===(S.S.bell?.m??540)?' selected':''}>${hm(m)}</option>`).join('')}</select></label>${o?`<p>Without a server, your phone’s own Calendar can ring for you. New changes here do not reach it.</p><button class="btn small" data-rcalall>${o===1?'Add it to my calendar':`Add all ${o} to my calendar`}</button>`:''}</section>
+  <p class="rerr" id="bellerr" role="alert">${esc(msg)}</p></div>`,true)}
+const bellOpen=()=>dlg.open&&$('.belld');
+async function bellDo(b,f){const e=$('#bellerr');if(e)e.textContent='';b.disabled=true;try{const m=await f();if(bellOpen())bellDlg(typeof m==='string'?m:'')}catch(x){if(bellOpen()){$('#bellerr').textContent=x.message||'That did not work.';b.disabled=false}}remDraw()}
+addEventListener('moa-bell',()=>{if(bellOpen()&&document.activeElement?.id!=='bellu')bellDlg($('#bellerr').textContent)});
+addEventListener('moa-due',e=>{play('good-day',.6);toast(`${e.detail.title}. ${e.detail.body}`,'Show',()=>{if(page!=='today')go('today');else scrollTo({top:$('#remp').offsetTop-90,behavior:'smooth'})},60000)});
+document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let x;
+  if(q('[data-remnew]')){const t=S.today(),i=page==='calendar'?(t>=S.MST[mon]&&t<S.MST[mon]+S.MLEN[mon]?t:t<0&&!mon?t:S.MST[mon]):cur>t&&t>=0?cur:t;remForm(null,S.iso(i))}
+  else if(x=q('[data-rem]'))remForm(x.dataset.rem);else if(x=q('[data-rdone]'))remDone(x.dataset.rdone);else if(x=q('[data-rplan]'))remPlan(x.dataset.rplan);else if(q('[data-remall]')){remAll=!remAll;remDraw()}
+  else if(x=q('[data-rk]')){rf.k=x.dataset.rk;if(!rf.own)rf.a=[...REMTYPES[rf.k][3]];remForm2()}else if(x=q('[data-ra]')){const k=x.dataset.ra;rf.own=true;rf.a=rf.a.includes(k)?rf.a.filter(a=>a!==k):[...rf.a,k];remForm2();$(`[data-ra="${k}"]`)?.focus()}
+  else if(x=q('[data-rdel]')){const id=x.dataset.rdel,o=structuredClone(S.oneRem(id));S.setRem(id,{x:true});dlg.close();remAfter();toast('Reminder deleted.','Undo',()=>{S.setRem(id,{...o,x:false});remAfter()})}
+  else if(x=q('[data-rcal]')){const o=S.oneRem(x.dataset.rcal);remCal([o],o.t.replace(/[^\p{L}\p{N} _-]/gu,'').trim().slice(0,40)||'reminder')}else if(q('[data-rcalall]'))remCal(S.rem().filter(r=>!r.dn&&!isOver(r)),'my-reminders')
+  else if(q('[data-bell]'))bellDlg();else if(x=q('[data-bellon]'))bellDo(x,async()=>{if(!await Bell.enable())return Bell.state()==='blocked'?'':'Notifications were not allowed.'});else if(x=q('[data-belloff]'))bellDo(x,()=>Bell.disable());
+  else if(x=q('[data-belltest]'))bellDo(x,async()=>await Bell.test()==='push'?'A test comes in 10 seconds. Close the app or lock the screen now.':'A test comes in 5 seconds.');else if(x=q('[data-bellgo]'))bellDo(x,()=>Bell.connect($('#bellu').value));
+  else if(q('[data-bellcut]')){if(confirm('Disconnect the reminder server on all your devices?')){S.setBell({s:''});Bell.info=null;bellDlg()}}});
+document.addEventListener('input',e=>{if(e.target.closest?.('#rform')&&['d','s','e'].includes(e.target.name))remForm2()});
+document.addEventListener('change',e=>{if(e.target.id==='bellm'){S.setBell({m:+e.target.value});bellDlg()}});
+document.addEventListener('submit',e=>{if(e.target.id==='rform'){e.preventDefault();remSave()}});
+
 /* ---------- Meditation and Journaling ---------- */
 /* cs: what is chosen in the player, and what is running. jn: the open page of the journal (day i, question n; 0 is the free page). */
 const cs={k:'breathe',min:10,run:null,mine:[],url:null,seen:0,done:false},jn={i:null,n:null};
@@ -501,6 +599,7 @@ function settings(){const s=S.S.set;openDlg(`<div class="in"><h2 style="margin-b
   <label class="field"><span>Music</span><select id="s-tune">${Object.entries(TUNES).map(([k,t])=>`<option value="${k}"${s.tune===k?' selected':''}>${t}</option>`).join('')}</select></label>
   <label class="field"><span>First day of your year</span><input type="date" id="s-start" min="2027-01-01" max="2027-12-31" value="${S.iso(S.startDay())}"><small>Days before this one do not count against you.</small></label>
   <div class="field"><span>Categories and courses</span><div class="row"><button class="btn small" data-manage="cats">Edit categories</button><button class="btn small" data-manage="subs">Edit courses and projects</button></div></div>
+  <div class="field"><span>Reminders</span><div class="row"><button class="btn small" data-bell>Notifications</button></div><small>For deadlines and appointments, on this phone or computer.</small></div>
   <div class="field"><span>Your data</span><div class="row"><button class="btn small" data-export>Save a backup</button><label class="btn small">Open a backup<input type="file" accept=".json,application/json" id="s-import" hidden></label></div><small>The backup holds your lists, notes, cards and added pictures.</small></div>
   <div class="field"><span>Your devices</span>${Cloud.ready?`<div class="row"><button class="btn small" data-account>${S.acct?'Open your account':'Sign in or create an account'}</button></div><small>${S.acct?esc(STATE[Cloud.state]?.()||''):'With an account, the same year is on your phone and your computer.'}</small>`:`<small>${Cloud.broken?'There is a mistake in js/firebase-config.js, so accounts are off. FIREBASE-SETUP.md shows how the file should look.':'Accounts are off. FIREBASE-SETUP.md explains how to switch them on.'}</small>`}</div>
   <div class="field"><span>Practice</span><div class="row">${S.practice?'<button class="btn small" data-endp>Leave practice</button>':'<button class="btn small" data-startp>Try a practice year</button>'}</div><small>A separate year in which you can skip ahead and see the rewards.</small></div>
@@ -612,7 +711,7 @@ function boot(){chrome();route(false)}
 addEventListener('hashchange',()=>{if(dlg.open)dlg.close();route()});
 addEventListener('moa-nosave',()=>toast('This browser is not saving data. Private windows often refuse. Save a backup before you close.'));
 /* a new day: refresh when the date changes, and tell the user what yesterday was worth */
-let seen=S.today();setInterval(()=>{const t=S.today();if(t!==seen){const was=seen;seen=t;if(cur===was)cur=clampToday();boot()}else if(page==='today'){const n=$('.nowline');if(n)n.style.top=nowMin()*PX+'px'}},30000);
+let seen=S.today();setInterval(()=>{const t=S.today();if(t!==seen){const was=seen;seen=t;if(cur===was)cur=clampToday();boot()}else if(page==='today'){const n=$('.nowline');if(n)n.style.top=nowMin()*PX+'px';remDraw()}},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.today()!==seen){seen=S.today();cur=clampToday();boot();morning()}});
 /* With an account, wait for what the other devices did yesterday before saying how the day went */
 function morning(late){if(S.practice)return;if(S.acct&&!late){const go=()=>{clearTimeout(t);removeEventListener('moa-cloud',w);if(!dlg.open)morning(true)},w=()=>{if(!['loading','syncing'].includes(Cloud.state))go()},t=setTimeout(go,8000);addEventListener('moa-cloud',w);setTimeout(w,1500);return}const y=S.today()-1;if(y<0||y>364||!S.counts(y)||S.day(y).f||S.S.set.told===y||!S.day(y).t.length)return;S.S.set.told=y;S.save();const L=S.calc().log,l=L.find(x=>x.i===y);result(y,l,l.dg)}

@@ -1,0 +1,11 @@
+{
+  // The reminder server of The Magic of America. It runs on Cloudflare's free plan.
+  "name": "magic-reminders",
+  "main": "src/index.js",
+  "compatibility_date": "2026-01-01",
+  "workers_dev": true,
+  "durable_objects": { "bindings": [{ "name": "BELL", "class_name": "Bell" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Bell"] }],
+  // Only this website may use the server
+  "vars": { "SITE": "https://billychr8198.github.io" }
+}

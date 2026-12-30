@@ -13,6 +13,11 @@ window.KINDS={work:'Work',study:'Study',health:'Health',home:'Home',people:'Peop
 window.HOURKINDS=['work','study'];
 window.COLORS=['#0A3161','#3D6799','#B31942','#8A5A05','#2F6B4F','#5B6675','#5B3A8C','#0F6674','#9C2B6E','#4A3526'];
 window.COLORNAMES=['Navy','Denim','Red','Bronze','Green','Grey','Purple','Teal','Berry','Brown'];
+/* Reminders: [name, colour, what a notification says, the usual times to notify] */
+window.REMTYPES={assignment:['Assignment','#B31942','due',['3d','1d','3h']],form:['Form','#8A5A05','due',['3d','1d']],todo:['To do','#2F6B4F','due',['0']],appointment:['Appointment','#0A3161','',['1d','1h']]};
+/* [on the button, minutes before, days before] */
+window.ALERTS={'1w':['1 week before',0,7],'3d':['3 days before',0,3],'1d':['1 day before',0,1],'3h':['3 hours before',180],'1h':['1 hour before',60],'15m':['15 minutes before',15],'0':['On time',0]};
+window.REPEATS={week:'Every week',week2:'Every 2 weeks',month:'Every month'};
 window.SUBTYPES={course:['Course','Courses'],project:['Project','Projects'],assignment:['Assignment','Assignments']};
 window.TIERS=[
  {k:0,min:0,max:30,boost:-.30,gems:-3,t:'Below 30%'},
@@ -91,6 +96,7 @@ window.FAQ=[
  ['Can I correct a past day?','Yes. Open the day from the flag or the calendar and change its list. Gems, indicators and cards are worked out again from your lists.'],
  ['How do I earn a rare card?','Give a task a start and an end, choose a category that counts as study or work, and tick it when it is done. Its time is added to your hours, and every 50 hours turn over one rare card. There are 30, and the last one is at 1,500 hours. Gems cannot open them.'],
  ['Can I change the categories?','Yes. Press “Edit categories” under the box for a new task, or open Settings. You can add, rename, recolor and remove them, and choose which ones count as study and work hours. The report on the Hours page uses the same choice.'],
+ ['Can the site remind me when it is closed?','Yes, on an iPhone with the Home Screen app and on a Mac. Press the bell next to Deadlines and appointments on Today. It asks for your permission, and shows how to make the small free server that sends the reminders. Until then they appear while the site is open.'],
  ['Who can read my journal?','Only you. Your answers are kept with your lists: on this device, or in your account when you are signed in. The guided meditations play from YouTube, which can see that you watch them. Your own videos never leave this device.'],
  ['What is the Private tab?','A tracker with one yes-or-no answer a day about masturbation. No adds five gems and yes takes five, and an empty day changes nothing. The answers are kept with your lists and in your backup. They are left out of the progress report and its table.'],
  ['Where is my data?','Without an account, only in this browser on this device. When you sign in with the button at the top, your lists, notes, cards and pictures are also kept in your account and show up on your other devices. You can save a backup in Settings either way.']];

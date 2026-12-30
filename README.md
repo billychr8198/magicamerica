@@ -58,6 +58,14 @@ Categories, courses, projects and assignments are edited on the site: use the li
 
 Every 50 hours turn over one rare card, up to 30 cards at 1,500 hours. Gems cannot open them. If you untick hours, the card turns back. Names, texts, order and ranks are in `js/rare.js`.
 
+## Deadlines and appointments
+
+The panel on Today and the list under Calendar hold assignments, forms, things to do and appointments. The words, colours and usual alert times are in `js/words.js` (`REMTYPES`, `ALERTS`). `js/bell.js` works out when each one rings.
+
+**Notifications while the app is closed** need a small server, because a closed web page cannot wake itself up. It is in `notify-server/`, runs on Cloudflare's free plan, and needs no payment card. In the app, press the bell on Today and follow the steps. It keeps only the titles and times of coming notifications, and the address of your devices. More is in `notify-server/README.md`.
+
+On an iPhone, notifications work only in the app on the Home Screen, from iOS 16.4.
+
 ## Meditation and journaling
 
 The three guided meditations play from YouTube, inside the page. To add one, copy a line in `js/calm.js` and change the YouTube id. *Breathe with the sun* is a silent timer that also works without internet. *Add your own video* keeps a file in the browser of that device only; it is never uploaded. A meditation is counted when it ends, or with *I finished it*.
