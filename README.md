@@ -63,7 +63,7 @@ One yes-or-no answer a day. No adds 5 gems and yes takes 5. The amount is `HABIT
 
 Seven days with No in a row build one of the 52 buildings in the town on that page, with a card and gems: 2 for the first week, 4 for the second, up to 20 a week. A day with Yes, or a past day without an answer, starts the week again. The gems then start at 2 again, and finished buildings stay. In December a missing building costs 30 gems. The numbers are `TMAX`, `TPRICE` and `DEC` at the top of `js/store.js`.
 
-Names and letters are in `js/town-cards.js`, the map and its movement in `js/town.js`, and the pictures in `assets/town`. The town follows the clock and the month: windows light up in the evening, and there is snow in winter. A device that is set to reduce motion shows it standing still.
+Names and letters are in `js/town-cards.js`, the map and its movement in `js/town.js`, and the pictures in `assets/town`. The town is a map with four districts: Homestead, Main Street, Golden Years and Dreamers Square. `LOT` in `js/town.js` says on which lot each building stands, and `ROADS` holds the street names. The cars keep to the right, turn at crossings and wait for each other. The town follows the clock and the month: windows light up in the evening, and there is snow in winter. A device that is set to reduce motion shows it standing still.
 
 After a change to a file in `js` or `css`, raise the number after `?v=` in `index.html`, so that browsers load the new file at once.
 

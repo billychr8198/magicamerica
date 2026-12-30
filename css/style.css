@@ -430,50 +430,142 @@ table.t{border-collapse:collapse;width:100%}
 }
 @media (max-width:640px){.todo .meta [data-sub]{flex:1 1 170px;min-width:0;max-width:none}}
 
-/* the town in the Private tab */
-.town{--s:.8;margin:34px 0 0}.town .tw-stage{position:relative;border-radius:18px;overflow:hidden;border:8px solid #B9793A;box-shadow:0 0 0 2px var(--wood-d),0 10px 0 -2px #0A31611f;background:#A9D0EE;isolation:isolate}
-.town .sky{position:absolute;inset:0;overflow:hidden;background:linear-gradient(#7FB6E6,#D8ECF8 34%);transition:background .8s}.town .mt{position:absolute;left:0;right:0;top:calc(46px*var(--s));height:calc(230px*var(--s));background:url(../assets/town/mountains.webp) repeat-x 0 0/auto 100%}
-.town .tv{position:relative;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#B9793A #F1DFC0;cursor:grab;overscroll-behavior-x:contain}.town .tv.tw-drag{cursor:grabbing;user-select:none}.town .tv:focus-visible{outline-offset:-4px}
-.town .ts{position:relative;overflow:hidden}.town .tw{position:absolute;left:0;top:0;height:780px;transform:scale(var(--s));transform-origin:0 0}.town .land{position:absolute;inset:180px 0 0;background:url(../assets/town/land.webp) repeat-x 0 0/2400px 600px}
+/* the town in the Private tab */.town{--s:.8;margin:34px 0 0}
+.town .tw-stage{position:relative;border-radius:18px;overflow:hidden;border:8px solid #B9793A;box-shadow:0 0 0 2px var(--wood-d),0 10px 0 -2px #0A31611f;background:#A9D0EE;isolation:isolate}
 .town .wx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
-.town .bd,.town .square,.town .tree,.town .peg,.town .drive,.town .bit{position:absolute}.town .bd{border:0;padding:0;background:none;z-index:10}.town .bd.near{z-index:30}.town .bd:focus-visible{outline-width:5px;border-radius:14px}.town .tw-sq{position:absolute;pointer-events:none}.town .tw-hop{position:absolute;inset:0;transform-origin:50% 86%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}.town .tw-sq img,.town .square img{max-width:none}.town .square .tw-base,.town .tw-sq .tw-base,.town .tw-sq .lamp,.town .sp{position:absolute;left:0;top:0;width:100%;height:100%}
-.town .bd:hover .tw-hop{transform:scale(1.035)}.town .bd.jump .tw-hop{animation:hopp .8s cubic-bezier(.3,.7,.4,1)}@keyframes hopp{0%{transform:scale(1.06,.88)}28%{transform:translateY(-34px) scale(.95,1.08)}55%{transform:scale(1.07,.92)}75%{transform:translateY(-8px) scale(.99,1.02)}100%{transform:none}}
-.town .bd.new .tw-hop{animation:drop 1.100s cubic-bezier(.3,.7,.4,1) both}@keyframes drop{0%{transform:translateY(-420px) rotate(-5deg);opacity:0}15%{opacity:1}50%{transform:scale(1.14,.8)}68%{transform:translateY(-26px) scale(.96,1.06)}84%{transform:scale(1.04,.96)}100%{transform:none}}
-.town .lamp{opacity:0;transition:opacity 1.200s}.town.night .lamp{opacity:1;filter:drop-shadow(0 0 9px #FFC23Caa)}.town .tv .tw-base,.town .land,.town .mt,.town .tw-foot,.town .scaff{transition:filter 1.200s}
-.town.night .sky{background:linear-gradient(#071737,#1C3A6B 34%)}.town.night .land,.town.night .mt{filter:brightness(.47) saturate(.7) hue-rotate(24deg)}.town.night .bd .tw-base,.town.night .square .tw-base,.town.night .drive .tw-base,.town.night .tree .tw-base,.town.night .cloth,.town.night .tw-foot,.town.night .scaff{filter:brightness(.56) saturate(.85)}
-.town .square{left:90px;top:392px;width:340px;height:340px;z-index:28}.town .cloth{position:absolute}.town .tree{transform-origin:50% 96%;animation:sway 6s ease-in-out infinite}.town .tree img{width:100%}@keyframes sway{0%,100%{transform:rotate(-1.200deg)}50%{transform:rotate(1.400deg)}}
-.town .peg{width:190px;height:70px;border:4px dashed #FFF6DF88;border-radius:50%;z-index:8}.town .peg b{position:absolute;left:50%;top:-12px;translate:-50% 0;background:var(--wood);border:3px solid var(--wood-d);color:#2E1A08;border-radius:7px;padding:1px 12px;font:800 22px/1.3 var(--body)}.town .peg b::after{content:"";position:absolute;left:50%;top:100%;width:7px;height:24px;background:var(--wood-d);translate:-50% 0}.town.night .peg{opacity:.6}
-.town .tw-foot{position:absolute;left:0;top:0;width:100%}.town .scaff,.town .rise{position:absolute;inset:0}.town .scaff{width:100%;height:100%}.town .hammer{animation:knock 1.900s ease-in-out infinite}@keyframes knock{0%,30%,100%{transform:rotate(16deg)}8%,22%{transform:rotate(-24deg)}15%{transform:rotate(16deg)}}.town .rope{animation:rope 5s ease-in-out infinite}@keyframes rope{0%,100%{transform:none}50%{transform:translateY(60px)}}
-.town .busy .hammer{animation-duration:.45s}.town .busy .tw-hop{animation:busy .3s linear 8}.town .busy .rise{animation:rise 2.200s ease-out}@keyframes busy{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}@keyframes rise{0%{transform:translateY(9%)}}
-.town .spin{transform-origin:41.8% 27.05%;animation:tspin 5s linear infinite}@keyframes tspin{from{transform:scaleX(.857) rotate(0) scaleX(1.167)}to{transform:scaleX(.857) rotate(360deg) scaleX(1.167)}}.town .jump .spin{animation-duration:.9s}
-.town .tw-top{transform-origin:51.4% 33%;animation:wob 1.300s ease-in-out infinite}@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
-.town .bell{position:absolute;transform-origin:50% 0;animation:bell 7s ease-in-out infinite}.town .bell .tw-base{position:static;height:auto}@keyframes bell{0%,72%,100%{transform:none}76%,84%,92%{transform:rotate(17deg)}80%,88%{transform:rotate(-17deg)}}.town .jump .bell{animation:bell 1.200s}
-.town .siren{position:absolute;width:5%;height:5%;translate:-50% -50%;border-radius:50%;background:#FF4A3C;filter:blur(5px);animation:blink 1.200s steps(2,jump-none) infinite}@keyframes blink{from{opacity:0}to{opacity:.9}}
-.town .fire{position:absolute;width:17%;height:17%;translate:-50% -50%;border-radius:50%;background:radial-gradient(#FFD25A,#FF8A1F88 45%,#0000 70%);mix-blend-mode:screen;animation:fire .9s ease-in-out infinite alternate}@keyframes fire{0%{opacity:.35;scale:.8}40%{opacity:.8;scale:1.08}60%{opacity:.5;scale:.92}100%{opacity:.95;scale:1.15}}.town.night .fire{width:34%;height:34%}
-.town .puff{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#EDE6DA 60%,#EDE6DA00 72%);translate:-50% -50%;opacity:0;animation:puff 4.500s linear infinite}@keyframes puff{0%{opacity:0;transform:none}12%{opacity:.85}100%{opacity:0;transform:translate(46px,-120px) scale(3.400)}}.town.night .puff{filter:brightness(.6)}
-.town .clock{position:absolute;width:0;height:0;transform:scaleX(.84)}.town .clock i,.town .clock b{position:absolute;left:-2px;bottom:-2px;width:4px;border-radius:3px;background:#22304D;transform-origin:50% calc(100% - 2px)}.town .clock i{height:10px;width:5px;left:-2.500px}.town .clock b{height:15px;width:3px;left:-1.500px}.town .clock::after{content:"";position:absolute;inset:-3px;width:6px;height:6px;border-radius:50%;background:#C8922E}.town.night .clock i,.town.night .clock b{background:#0c1424}
-.town .screen{position:absolute;left:36.6%;top:20.2%;width:42.7%;height:21.4%;transform:skewY(5.600deg);transform-origin:0 0;overflow:hidden;background:#222}.town .screen i{position:absolute;inset:0;background:url(../assets/scenes/month-07.webp) 0 40%/190%;animation:movie 26s linear infinite alternate,flick .23s steps(2) infinite}@keyframes movie{to{background-position:100% 60%}}@keyframes flick{50%{opacity:.9}}.town.night .screen{box-shadow:0 0 34px #BFE0FF99}
-.town .beam{position:absolute;left:51%;top:26.700%;width:250%;height:46%;translate:0 -50%;background:linear-gradient(90deg,#FFE9A0dd,#FFE9A000);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%);transform-origin:0 50%;opacity:0;mix-blend-mode:screen;animation:beam 9s ease-in-out infinite}.town.night .beam{opacity:.75}@keyframes beam{0%,100%{transform:rotate(-8deg) scaleX(1)}25%{transform:rotate(0) scaleX(.03)}50%{transform:rotate(8deg) scaleX(-1)}75%{transform:rotate(0) scaleX(.03)}}
-.town .wave{position:absolute;width:12%;aspect-ratio:1;border:4px solid #E8405F;border-radius:50%;translate:-50% -50%;opacity:0;animation:wave 2.400s ease-out infinite}.town .w2{animation-delay:1.200s}@keyframes wave{0%{opacity:.9;scale:.2}100%{opacity:0;scale:2.200}}
-.town .glint{position:absolute;width:9%;height:1.600%;border-radius:50%;background:#fff;opacity:0;animation:glint 3.600s ease-in-out infinite}@keyframes glint{50%{opacity:.75;transform:translateX(9px)}}
+.town .bit{position:absolute}
+.town .tw-sq{position:absolute;pointer-events:none}
+.town .tw-hop{position:absolute;inset:0;transform-origin:50% 86%;transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.town .tw-sq img{max-width:none}
+.town .square .tw-base,.town .tw-sq .tw-base,.town .tw-sq .lamp,.town .sp{position:absolute;left:0;top:0;width:100%;height:100%}
+.town .bd:hover .tw-hop{transform:scale(1.035)}
+.town .bd.jump .tw-hop{animation:hopp .8s cubic-bezier(.3,.7,.4,1)}
+@keyframes hopp{0%{transform:scale(1.06,.88)}28%{transform:translateY(-34px) scale(.95,1.08)}55%{transform:scale(1.07,.92)}75%{transform:translateY(-8px) scale(.99,1.02)}100%{transform:none}}
+.town .bd.new .tw-hop{animation:drop 1.100s cubic-bezier(.3,.7,.4,1) both}
+@keyframes drop{0%{transform:translateY(-420px) rotate(-5deg);opacity:0}15%{opacity:1}50%{transform:scale(1.14,.8)}68%{transform:translateY(-26px) scale(.96,1.06)}84%{transform:scale(1.04,.96)}100%{transform:none}}
+.town .lamp{opacity:0;transition:opacity 1.200s}
+.town.night .lamp{opacity:1;filter:drop-shadow(0 0 9px #FFC23Caa)}
+.town .tv .tw-base,.town .tw-foot,.town .scaff{transition:filter 1.200s}
+.town.night .bd .tw-base,.town.night .square .tw-base,.town.night .drive .tw-base,.town.night .tree .tw-base,.town.night .cloth,.town.night .tw-foot,.town.night .scaff{filter:brightness(.56) saturate(.85)}
+.town .cloth{position:absolute}
+@keyframes sway{0%,100%{transform:rotate(-1.200deg)}50%{transform:rotate(1.400deg)}}
+.town .tw-foot{position:absolute;left:0;top:0;width:100%}
+.town .scaff,.town .rise{position:absolute;inset:0}
+.town .scaff{width:100%;height:100%}
+.town .hammer{animation:knock 1.900s ease-in-out infinite}
+@keyframes knock{0%,30%,100%{transform:rotate(16deg)}8%,22%{transform:rotate(-24deg)}15%{transform:rotate(16deg)}}
+.town .rope{animation:rope 5s ease-in-out infinite}
+@keyframes rope{0%,100%{transform:none}50%{transform:translateY(60px)}}
+.town .busy .hammer{animation-duration:.45s}
+.town .busy .tw-hop{animation:busy .3s linear 8}
+.town .busy .rise{animation:rise 2.200s ease-out}
+@keyframes busy{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes rise{0%{transform:translateY(9%)}}
+.town .spin{transform-origin:41.8% 27.05%;animation:tspin 5s linear infinite}
+@keyframes tspin{from{transform:scaleX(.857) rotate(0) scaleX(1.167)}to{transform:scaleX(.857) rotate(360deg) scaleX(1.167)}}
+.town .jump .spin{animation-duration:.9s}
+.town .tw-top{transform-origin:51.4% 33%;animation:wob 1.300s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(8deg)}}
+.town .bell{position:absolute;transform-origin:50% 0;animation:bell 7s ease-in-out infinite}
+.town .bell .tw-base{position:static;height:auto}
+@keyframes bell{0%,72%,100%{transform:none}76%,84%,92%{transform:rotate(17deg)}80%,88%{transform:rotate(-17deg)}}
+.town .jump .bell{animation:bell 1.200s}
+.town .siren{position:absolute;width:5%;height:5%;translate:-50% -50%;border-radius:50%;background:#FF4A3C;filter:blur(5px);animation:blink 1.200s steps(2,jump-none) infinite}
+@keyframes blink{from{opacity:0}to{opacity:.9}}
+.town .fire{position:absolute;width:17%;height:17%;translate:-50% -50%;border-radius:50%;background:radial-gradient(#FFD25A,#FF8A1F88 45%,#0000 70%);mix-blend-mode:screen;animation:fire .9s ease-in-out infinite alternate}
+@keyframes fire{0%{opacity:.35;scale:.8}40%{opacity:.8;scale:1.08}60%{opacity:.5;scale:.92}100%{opacity:.95;scale:1.15}}
+.town.night .fire{width:34%;height:34%}
+.town .puff{position:absolute;width:5%;aspect-ratio:1;border-radius:50%;background:radial-gradient(#fff,#EDE6DA 60%,#EDE6DA00 72%);translate:-50% -50%;opacity:0;animation:puff 4.500s linear infinite}
+@keyframes puff{0%{opacity:0;transform:none}12%{opacity:.85}100%{opacity:0;transform:translate(46px,-120px) scale(3.400)}}
+.town.night .puff{filter:brightness(.6)}
+.town .clock{position:absolute;width:0;height:0;transform:scaleX(.84)}
+.town .clock i,.town .clock b{position:absolute;left:-2px;bottom:-2px;width:4px;border-radius:3px;background:#22304D;transform-origin:50% calc(100% - 2px)}
+.town .clock i{height:10px;width:5px;left:-2.500px}
+.town .clock b{height:15px;width:3px;left:-1.500px}
+.town .clock::after{content:"";position:absolute;inset:-3px;width:6px;height:6px;border-radius:50%;background:#C8922E}
+.town.night .clock i,.town.night .clock b{background:#0c1424}
+.town .screen{position:absolute;left:36.6%;top:20.2%;width:42.7%;height:21.4%;transform:skewY(5.600deg);transform-origin:0 0;overflow:hidden;background:#222}
+.town .screen i{position:absolute;inset:0;background:url(../assets/scenes/month-07.webp) 0 40%/190%;animation:movie 26s linear infinite alternate,flick .23s steps(2) infinite}
+@keyframes movie{to{background-position:100% 60%}}
+@keyframes flick{50%{opacity:.9}}
+.town.night .screen{box-shadow:0 0 34px #BFE0FF99}
+.town .beam{position:absolute;left:51%;top:26.700%;width:250%;height:46%;translate:0 -50%;background:linear-gradient(90deg,#FFE9A0dd,#FFE9A000);clip-path:polygon(0 47%,100% 0,100% 100%,0 53%);transform-origin:0 50%;opacity:0;mix-blend-mode:screen;animation:beam 9s ease-in-out infinite}
+.town.night .beam{opacity:.75}
+@keyframes beam{0%,100%{transform:rotate(-8deg) scaleX(1)}25%{transform:rotate(0) scaleX(.03)}50%{transform:rotate(8deg) scaleX(-1)}75%{transform:rotate(0) scaleX(.03)}}
+.town .wave{position:absolute;width:12%;aspect-ratio:1;border:4px solid #E8405F;border-radius:50%;translate:-50% -50%;opacity:0;animation:wave 2.400s ease-out infinite}
+.town .w2{animation-delay:1.200s}
+@keyframes wave{0%{opacity:.9;scale:.2}100%{opacity:0;scale:2.200}}
+.town .glint{position:absolute;width:9%;height:1.600%;border-radius:50%;background:#fff;opacity:0;animation:glint 3.600s ease-in-out infinite}
+@keyframes glint{50%{opacity:.75;transform:translateX(9px)}}
 .town .bulb{position:absolute;width:3.400%;aspect-ratio:1;border-radius:50%;translate:-50% -50%;background:radial-gradient(#FFF6C8,#FFD03C 45%,#FFC23C00 70%);animation:blink .9s steps(2,jump-none) infinite}
-.town .flash{position:absolute;width:11%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff,#fff8 25%,#fff0 65%);opacity:0;animation:flash 5.200s infinite}@keyframes flash{0%,6%,100%{opacity:0}2%,4%{opacity:1}}.town.night .flash{opacity:.7;animation:none}
-.town .rocket.tw-go{animation:launch 7s cubic-bezier(.6,0,.9,.5)}.town .flame{position:absolute;left:41.500%;top:67%;width:9%;height:16%;translate:-50% 0;border-radius:40% 40% 50% 50%;background:linear-gradient(#FFF3B0,#FFB02C 40%,#E8401F 75%,#0000);opacity:0;transform-origin:50% 0}.town .tw-go .flame{opacity:1;animation:fire .12s infinite alternate}@keyframes launch{0%,100%{transform:none}4%,8%,12%{transform:translateX(3px)}6%,10%,14%{transform:translateX(-3px)}16%{transform:none}52%{transform:translateY(-820px);opacity:1}53%{transform:translateY(-820px);opacity:0}70%{transform:translateY(-300px);opacity:0;animation-timing-function:ease-out}72%{opacity:1}}
-.town .fw{position:absolute;left:18.900%;top:7.100%;width:61.300%;height:71.100%}.town .fw.tw-back{translate:2.600% 0}.town .fw img{width:100%!important;height:100%!important}.town .fw{overflow:visible}.town .ferris,.town .ferris .fb{position:absolute;inset:0}.town .ferris .fw img{position:absolute;left:0;top:0}.town .cab{position:absolute;width:10%;translate:-50% -4%;transform-origin:50% 0}.town .cab .tw-base{position:static!important;width:100%!important;height:auto!important}
-.town .drive{left:-220px;z-index:20;pointer-events:none;animation:drive linear infinite}.town .drive img{width:100%}@keyframes drive{to{transform:translateX(calc(var(--W) + 400px))}}.town .drive.tw-left{left:auto;right:-220px;animation-name:drivel}@keyframes drivel{to{transform:translateX(calc(-1*var(--W) - 400px))}}.town .drive.mirror img{transform:scaleX(-1)}.town .bump{display:block;animation:bump .34s ease-in-out infinite alternate}@keyframes bump{to{transform:translateY(-2.500px) rotate(.6deg)}}
-.town .train{left:-900px;top:634px;z-index:40;display:flex;align-items:flex-end;height:122px}.town .train img{height:112px;width:auto;max-width:none;margin-right:-3px;animation:bump .4s ease-in-out infinite alternate}.town .train img:nth-child(2n){animation-delay:-.2s}.town .train .loco{position:relative;display:block}.town .train .puff{left:74%;top:4%;width:24px}
-.town .bit{z-index:45;width:24px;height:24px;pointer-events:none;opacity:0;animation:bit 2s cubic-bezier(.2,.7,.4,1) both}.town .bit svg{width:100%;height:100%;overflow:visible}@keyframes bit{0%{opacity:0;transform:scale(.3)}15%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.250)}}
-.town .orb{position:absolute;right:9%;top:16px;width:58px;height:58px;border-radius:50%;background:radial-gradient(#FFF2B8,#FFD04A 60%);box-shadow:0 0 0 9px #FFE48A44,0 0 44px #FFE48A;animation:orb 6s ease-in-out infinite alternate}@keyframes orb{to{box-shadow:0 0 0 15px #FFE48A33,0 0 60px #FFE48A}}.town.night .orb{background:radial-gradient(circle at 34% 34%,#FFFBE8 40%,#E4DDC0);box-shadow:0 0 30px #FFF6D088;animation:none}
-.town .stars{position:absolute;inset:0 0 66%;opacity:0;background:radial-gradient(1.500px 1.500px at 20px 30px,#fff,#0000),radial-gradient(1px 1px at 90px 70px,#fff,#0000),radial-gradient(2px 2px at 150px 22px,#FFEFC0,#0000),radial-gradient(1px 1px at 200px 90px,#fff,#0000),radial-gradient(1.500px 1.500px at 260px 48px,#fff,#0000);background-size:290px 110px;transition:opacity 1s}.town.night .stars{opacity:1;animation:tw 3s ease-in-out infinite alternate}@keyframes tw{to{opacity:.55}}
-.town .shoot{position:absolute;left:62%;top:12%;width:110px;height:2px;background:linear-gradient(90deg,#fff,#fff0);opacity:0;transform:rotate(-24deg)}.town.night .shoot{animation:shoot 11s linear infinite}@keyframes shoot{0%,90%{opacity:0;translate:0 0}91%{opacity:1}97%,100%{opacity:0;translate:-320px 142px}}
-.town .cl{position:absolute;left:-220px;opacity:.93;animation:cl linear infinite}.town .cl svg,.town .tw-bird svg{width:100%;display:block}@keyframes cl{to{transform:translateX(calc(100vw + 260px))}}.town.night .cl{opacity:.16}
-.town .tw-bird{position:absolute;left:-60px;width:26px;animation:cl 34s linear infinite}.town .tw-bird svg{animation:flap .5s ease-in-out infinite alternate}@keyframes flap{to{transform:scaleY(-.5)}}.town.night .tw-bird{display:none}
-.town .eagle{position:absolute;left:-190px;top:20px;width:150px;animation:eagle 38s linear 2s infinite}.town .eagle img{animation:glide 2.600s ease-in-out infinite alternate}@keyframes eagle{0%{transform:none}55%,100%{transform:translateX(calc(100vw + 260px))}}@keyframes glide{to{transform:translateY(16px) rotate(-3deg)}}.town.night .eagle img{filter:brightness(.7)}
-.town .fly{position:absolute;right:-190px;top:44px;width:130px;animation:fly 31s linear 9s infinite}.town .fly img{animation:glide 1.700s ease-in-out infinite alternate}@keyframes fly{0%{transform:none}60%,100%{transform:translate(calc(-100vw - 260px),34px)}}
+.town .flash{position:absolute;width:11%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(#fff,#fff8 25%,#fff0 65%);opacity:0;animation:flash 5.200s infinite}
+@keyframes flash{0%,6%,100%{opacity:0}2%,4%{opacity:1}}
+.town.night .flash{opacity:.7;animation:none}
+.town .rocket.tw-go{animation:launch 7s cubic-bezier(.6,0,.9,.5)}
+.town .flame{position:absolute;left:41.500%;top:67%;width:9%;height:16%;translate:-50% 0;border-radius:40% 40% 50% 50%;background:linear-gradient(#FFF3B0,#FFB02C 40%,#E8401F 75%,#0000);opacity:0;transform-origin:50% 0}
+.town .tw-go .flame{opacity:1;animation:fire .12s infinite alternate}
+@keyframes launch{0%,100%{transform:none}4%,8%,12%{transform:translateX(3px)}6%,10%,14%{transform:translateX(-3px)}16%{transform:none}52%{transform:translateY(-820px);opacity:1}53%{transform:translateY(-820px);opacity:0}70%{transform:translateY(-300px);opacity:0;animation-timing-function:ease-out}72%{opacity:1}}
+.town .fw{position:absolute;left:18.900%;top:7.100%;width:61.300%;height:71.100%}
+.town .fw.tw-back{translate:2.600% 0}
+.town .fw img{width:100%!important;height:100%!important}
+.town .fw{overflow:visible}
+.town .ferris,.town .ferris .fb{position:absolute;inset:0}
+.town .ferris .fw img{position:absolute;left:0;top:0}
+.town .cab{position:absolute;width:10%;translate:-50% -4%;transform-origin:50% 0}
+.town .cab .tw-base{position:static!important;width:100%!important;height:auto!important}
+.town .train .puff{left:74%;top:4%;width:24px}
+.town .bit{z-index:45;width:24px;height:24px;pointer-events:none;opacity:0;animation:bit 2s cubic-bezier(.2,.7,.4,1) both}
+.town .bit svg{width:100%;height:100%;overflow:visible}
+@keyframes bit{0%{opacity:0;transform:scale(.3)}15%{opacity:1}65%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.250)}}
+@keyframes orb{to{box-shadow:0 0 0 15px #FFE48A33,0 0 60px #FFE48A}}
+@keyframes tw{to{opacity:.55}}
+@keyframes shoot{0%,90%{opacity:0;translate:0 0}91%{opacity:1}97%,100%{opacity:0;translate:-320px 142px}}
+@keyframes flap{to{transform:scaleY(-.5)}}
 .town.still *,.town.still{animation-play-state:paused!important}
-.town .tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 34px;align-items:center;padding:20px 4px 0}.town .tinfo{min-height:86px;display:flex;gap:14px 26px;align-items:center;flex-wrap:wrap}.town .tinfo>div:first-child{flex:1 1 300px}.town .tinfo h3{color:var(--blue)}.town .tinfo p{margin:3px 0 0}.town .seven{display:flex;gap:3px}.town .seven i{width:30px;height:30px}.town .seven svg{width:100%;height:100%;opacity:.28;filter:grayscale(1)}.town .seven .on svg{opacity:1;filter:none}
-.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin:12px 0 26px}.deck button,.deck div{border:3px solid var(--wood);border-radius:13px;background:#FFF9EC;padding:5px 5px 8px;font:700 .86rem/1.15 var(--body);display:flex;flex-direction:column;justify-content:space-between;min-height:132px;text-align:center}.deck button{box-shadow:0 3px 0 var(--wood-d);transition:transform .15s}.deck button:hover{transform:translateY(-4px) rotate(-1deg)}.deck div{border:3px dashed var(--line);background:none;color:var(--mute);place-content:center;font-size:1.300rem}
-.townhead{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;margin-top:44px}.townhead p{margin:0;color:var(--mute)}.tcard{display:grid;grid-template-columns:minmax(0,1.050fr) minmax(0,1fr)}.tcard .tw-pic{position:relative;background:radial-gradient(#DDEBF6,#A9CBE6);display:grid;place-items:center;padding:14px}.tcard .txt{padding:46px 34px 34px}.tcard .txt h2{color:var(--blue);margin-bottom:6px}.tcard .letterp{font-size:1.200rem;line-height:1.5}
-.townreveal .pop{width:min(330px,74vw);margin:-6px auto 0;animation:drop 1.200s cubic-bezier(.3,.7,.4,1) .35s both}.townreveal .letterp{max-width:44ch;margin:8px auto 20px;font-size:1.100rem}
+.town .tbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 34px;align-items:center;padding:20px 4px 0}
+.town .tinfo{min-height:86px;display:flex;gap:14px 26px;align-items:center;flex-wrap:wrap}
+.town .tinfo>div:first-child{flex:1 1 300px}
+.town .tinfo h3{color:var(--blue)}
+.town .tinfo p{margin:3px 0 0}
+.town .seven{display:flex;gap:3px}
+.town .seven i{width:30px;height:30px}
+.town .seven svg{width:100%;height:100%;opacity:.28;filter:grayscale(1)}
+.town .seven .on svg{opacity:1;filter:none}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin:12px 0 26px}
+.deck button,.deck div{border:3px solid var(--wood);border-radius:13px;background:#FFF9EC;padding:5px 5px 8px;font:700 .86rem/1.15 var(--body);display:flex;flex-direction:column;justify-content:space-between;min-height:132px;text-align:center}
+.deck button{box-shadow:0 3px 0 var(--wood-d);transition:transform .15s}
+.deck button:hover{transform:translateY(-4px) rotate(-1deg)}
+.deck div{border:3px dashed var(--line);background:none;color:var(--mute);place-content:center;font-size:1.300rem}
+.townhead{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:baseline;margin-top:44px}
+.townhead p{margin:0;color:var(--mute)}
+.tcard{display:grid;grid-template-columns:minmax(0,1.050fr) minmax(0,1fr)}
+.tcard .tw-pic{position:relative;background:radial-gradient(#DDEBF6,#A9CBE6);display:grid;place-items:center;padding:14px}
+.tcard .txt{padding:46px 34px 34px}
+.tcard .txt h2{color:var(--blue);margin-bottom:6px}
+.tcard .letterp{font-size:1.200rem;line-height:1.5}
+.townreveal .pop{width:min(330px,74vw);margin:-6px auto 0;animation:drop 1.200s cubic-bezier(.3,.7,.4,1) .35s both}
+.townreveal .letterp{max-width:44ch;margin:8px auto 20px;font-size:1.100rem}
 @media (max-width:1000px){.town .tbar{grid-template-columns:1fr}}
 @media (max-width:640px){.town .tw-stage{border-width:5px;margin-inline:-10px}.town .tinfo{min-height:0}.deck{grid-template-columns:repeat(3,1fr)}.tcard{grid-template-columns:1fr}.tcard .txt{padding:22px 22px 28px}}
+
+.town .tw-stage{height:min(84vh,775px,62vw)}.town .tv{position:absolute;inset:0;overflow:clip;cursor:grab}.town .tv.tw-drag{cursor:grabbing;user-select:none}.town .tv:focus-visible{outline-offset:-5px}
+.town .tw{position:absolute;left:0;top:0;width:3700px;height:2290px;transform-origin:0 0;--W:3700px}.town .land{position:absolute;inset:0;background:url(../assets/town/map.webp) 0 0/100% 100%;z-index:1}
+.town .sky{position:absolute;left:0;right:0;top:0;height:330px;overflow:hidden;background:linear-gradient(#78B2E4,#DCEEF8);transition:background .8s}.town.night .sky{background:linear-gradient(#061433,#234274)}
+.town .orb{position:absolute;right:560px;top:34px;width:104px;height:104px;border-radius:50%;background:radial-gradient(#FFF2B8,#FFD04A 60%);box-shadow:0 0 0 16px #FFE48A44,0 0 80px #FFE48A}.town.night .orb{background:radial-gradient(circle at 34% 34%,#FFFBE8 40%,#E4DDC0);box-shadow:0 0 50px #FFF6D088}
+.town .stars{position:absolute;inset:0;opacity:0;background:radial-gradient(3px 3px at 40px 50px,#fff,#0000),radial-gradient(2.500px 2.500px at 170px 130px,#fff,#0000),radial-gradient(4px 4px at 300px 40px,#FFEFC0,#0000),radial-gradient(2.500px 2.500px at 410px 160px,#fff,#0000),radial-gradient(3px 3px at 520px 90px,#fff,#0000);background-size:580px 210px;transition:opacity 1s}.town.night .stars{opacity:1;animation:tw 3s ease-in-out infinite alternate}
+.town .shoot{position:absolute;left:62%;top:20px;width:200px;height:4px;background:linear-gradient(90deg,#fff,#fff0);opacity:0;transform:rotate(-24deg)}.town.night .shoot{animation:shoot 11s linear infinite}
+.town .cl{position:absolute;left:-420px;opacity:.93;animation:cl linear infinite}@keyframes cl{to{transform:translateX(4500px)}}.town.night .cl{opacity:.16}.town .tw-bird{position:absolute;left:-60px;width:44px;animation:cl 120s linear infinite}.town.night .tw-bird{display:none}
+.town .names{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}.town .names text{text-anchor:middle;dominant-baseline:central}.town .names .big{font:400 104px var(--head);fill:#FFF9EA;stroke:#0A3161;stroke-width:16px;paint-order:stroke;stroke-linejoin:round;letter-spacing:4px}.town .names .road{font:800 23px var(--body);fill:#fff;stroke:#3c3c44;stroke-width:5px;paint-order:stroke;letter-spacing:1px;opacity:0;transition:opacity .4s}.town.closeup .names .road{opacity:1}.town .names .water{font:italic 700 60px var(--body);fill:#E3F3FB;letter-spacing:10px;opacity:.85}
+.town .names.over{z-index:2500}.town .rose circle{fill:#FFF9EACC;stroke:#0A3161;stroke-width:6}.town .rose .a{fill:#FFF9EA;stroke:#0A3161;stroke-width:4;stroke-linejoin:round}.town .rose .b{fill:#B31942}.town .rose text{font:400 54px var(--head);fill:#FFF9EA;stroke:#0A3161;stroke-width:10px;paint-order:stroke}
+.town .bd,.town .bit{position:absolute}.town .bd{border:0;padding:0;background:none;pointer-events:none}.town .hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer;clip-path:polygon(22% 8%,78% 0,100% 45%,96% 82%,50% 100%,4% 84%,0 45%)}.town .bd:focus-visible{outline:7px solid var(--gold);border-radius:20px}.town .hit:hover+.tw-sq .tw-hop{transform:scale(1.045)}
+.town .square{position:absolute;width:272px;height:272px;pointer-events:none}.town .tree{position:absolute;pointer-events:none;transform-origin:50% 96%}.town .tree img{width:100%;max-width:none}.town .tree.sway{animation:sway 6s ease-in-out infinite}
+.town .peg{position:absolute;width:0;height:0;pointer-events:none}.town .peg i{position:absolute;left:-112px;top:-65px;width:224px;height:130px;background:#FFF6DF33;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 4%,4% 50%,50% 96%,96% 50%,50% 4%)}.town .peg b{position:absolute;translate:-50% -74%;background:var(--wood);border:4px solid var(--wood-d);color:#2E1A08;border-radius:9px;padding:0 13px;font:800 32px/1.300 var(--body)}.town .peg b::after{content:"";position:absolute;left:50%;top:100%;width:8px;height:22px;background:var(--wood-d);translate:-50% 0}.town.night .peg{opacity:.65}
+.town .car{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;will-change:transform}.town .car img{position:absolute;left:-35px;top:-41px;width:70px;max-width:none;transition:opacity .16s}.town .car i{position:absolute;left:-32px;top:-14px;width:62px;height:24px;border-radius:50%;background:#1118;filter:blur(4px)}.town .car.flip img{transform:scaleX(-1)}
+.town.night .car .tw-base{filter:brightness(.62)}
+.town .post{position:absolute;width:5px;height:52px;translate:-50% -100%;background:linear-gradient(90deg,#4B5568,#232C3E);border-radius:3px;pointer-events:none}.town .post::before{content:"";position:absolute;left:50%;top:-13px;width:17px;height:17px;translate:-50% 0;border-radius:50% 50% 40% 40%;background:#FFF6DC;border:3px solid #2C3650}.town .post::after{content:"";position:absolute;left:50%;top:-6px;width:190px;height:190px;translate:-50% -50%;border-radius:50%;background:radial-gradient(#FFD66BCC,#FFC23C44 26%,#FFC23C00 66%);opacity:0;transition:opacity 1.200s}.town.night .post::before{background:#FFE48A}.town.night .post::after{opacity:1}.town .post.farm{background:linear-gradient(90deg,#8A5A2C,#5B3817)}.town .post.farm::before{border-color:#5B3817}
+.town .train{position:absolute;left:-1150px;top:2030px;z-index:2215;display:flex;align-items:flex-end;height:190px;pointer-events:none;animation:train 78s linear -14s infinite}@keyframes train{to{transform:translateX(5000px)}}.town .train img{height:176px;width:auto;max-width:none;margin-right:-5px}.town .loco{position:relative;display:block}.town .train .puff{left:74%;top:4%;width:36px}
+.town .fly{position:absolute;left:3500px;top:-160px;z-index:3000;pointer-events:none;animation:fly 64s linear 6s infinite}.town .fly img{width:200px;max-width:none}.town .fly i{position:absolute;left:20px;top:400px;width:150px;height:44px;border-radius:50%;background:#0B1B3344;filter:blur(8px)}@keyframes fly{0%{transform:none}55%,100%{transform:translate(-3900px,2252px)}}
+.town .bit{width:32px;height:32px;z-index:2600}.town.night .land{filter:brightness(.5) saturate(.72) hue-rotate(20deg)}
+.town .zooms{position:absolute;right:12px;top:12px;display:grid;gap:6px;z-index:4}.town .zooms button{width:44px;height:44px;border-radius:11px;border:3px solid var(--wood-d);background:var(--cream);color:var(--blue);font:800 1.500rem/1 var(--body);box-shadow:0 3px 0 var(--wood-d)}.town .zooms button:disabled{opacity:.5}
+.town .dists{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}.town .dists button{border:0;border-radius:12px;background:var(--sky);padding:11px 16px;text-align:left;box-shadow:var(--lift);display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}.town .dists button:hover{background:var(--sky2)}.town .dists b{color:var(--blue)}.town .dists span{color:var(--mute);font-size:.92rem}
+@media (max-width:640px){.town .tw-stage{height:min(66vh,540px)}.town .dists{grid-template-columns:1fr 1fr}}

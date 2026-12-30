@@ -1,6 +1,6 @@
 /* The 52 buildings of the town in the Private tab, in the order in which they are built.
    [name, what flies out of it when it is pressed, the letter on its card] */
-window.DISTRICTS=['The Homestead','Main Street','The Golden Years','Big Dreams'];
+window.DISTRICTS=['Homestead','Main Street','Golden Years','Dreamers Square'];
 window.TOWN=[
 ['Tent and campfire','spark','Every town starts with somebody who decides to stay. Tonight that was you, and the fire is lit.'],
 ['Log cabin','smoke','A tent was a start, but this has walls. You built them by saying no when nobody was watching.'],
