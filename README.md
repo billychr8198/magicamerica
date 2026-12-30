@@ -31,6 +31,7 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | `assets/img` | 315 photos |
 | `assets/friends`, `assets/scenes` | The carved eagle, animals, objects, parade and the twelve monthly scenes |
 | `assets/rare` | Pictures of the 30 rare cards |
+| `assets/town` | Pictures of the 52 buildings, their moving parts and night lights |
 | `assets/audio` | Three tunes and the sounds |
 | `CREDITS.md` | Source page of every photo |
 
@@ -59,6 +60,10 @@ Every 50 hours turn over one rare card, up to 30 cards at 1,500 hours. Gems cann
 ## The Private tab
 
 One yes-or-no answer a day. No adds 5 gems and yes takes 5. The amount is `HABIT` at the top of `js/store.js`. The answers are saved like your lists, so they are in your backup and your account, and they are left out of the progress report.
+
+Seven days with No in a row build one of the 52 buildings in the town on that page, with a card and gems: 2 for the first week, 4 for the second, up to 20 a week. A day with Yes, or a past day without an answer, starts the week again. The gems then start at 2 again, and finished buildings stay. In December a missing building costs 30 gems. The numbers are `TMAX`, `TPRICE` and `DEC` at the top of `js/store.js`.
+
+Names and letters are in `js/town-cards.js`, the map and its movement in `js/town.js`, and the pictures in `assets/town`. The town follows the clock and the month: windows light up in the evening, and there is snow in winter. A device that is set to reduce motion shows it standing still.
 
 After a change to a file in `js` or `css`, raise the number after `?v=` in `index.html`, so that browsers load the new file at once.
 

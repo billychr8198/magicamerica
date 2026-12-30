@@ -1,6 +1,6 @@
 /* Data, dates and the reward rules. Everything is worked out from the lists themselves. */
 (function(){
-const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24,HABIT=5;
+const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24,HABIT=5,TPRICE=30,TMAX=20,DEC=334;
 const p2=n=>String(n).padStart(2,'0');
 const D=i=>new Date(Date.UTC(YEAR,0,1+i));
 const iso=i=>D(i).toISOString().slice(0,10);
@@ -88,20 +88,24 @@ function setItem(list,id,patch){const L=S[list];let q=L.find(x=>x.id===id);if(!q
 function blocks(i,all){let end=0;return day(i).t.filter(t=>t.s!=null&&t.e>t.s&&(all||t.d)&&cat(t.c).h).sort((a,b)=>a.s-b.s||a.o-b.o).map(t=>{const m=Math.max(0,t.e-Math.max(t.s,end));end=Math.max(end,t.e);return{t,m}})}
 function calc(){
   const t=today();if(cache&&cacheT===t)return cache;
-  let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map();
+  let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0;
   const buys={};S.buys.forEach(b=>(buys[b.on]??=[]).push(b));
-  const pay=i=>(buys[i]||[]).forEach(b=>{if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
+  const pay=i=>(buys[i]||[]).forEach(b=>{if(b.id.startsWith('town-')){if(town.length<TOWN.length){gems=Math.max(0,gems-TPRICE);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
   const answer=i=>{const m=day(i).m;if(!m)return;const g0=gems;gems=Math.max(0,gems+(m===2?HABIT:-HABIT));hab+=gems-g0};
   for(let i=0;i<=Math.min(364,t);i++){
     answer(i);
+    /* The town: seven clean days in a row build one house. The gems grow with every week in a row, and start again after a slip. */
+    {const m=day(i).m;if(m===2){if(++run7===7){const g=Math.min(TMAX,++wks*2);run7=0;gems+=g;tg+=g;if(town.length<TOWN.length)town.push({on:i,how:'week',g,back:slip});slip=false}}else if(m===1||i<t){run7=0;wks=0;if(m===1)slip=true}}
     for(const b of blocks(i))min+=b.m;while(rare.size<RARE.length&&min>=RARE[rare.size].h*60)rare.set(RARE[rare.size].id,{on:i});
     if(counts(i)){const r=tierOf(i),g0=gems;index*=1+r.boost/100;gems=Math.max(0,gems+r.gems);
       if(r.k===4){got.set(byDay[i].id,{on:i,how:'day'});streak++;best=Math.max(best,streak)}else streak=0;
       log.push({i,k:r.k,p:pct(i),index,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
     pay(i)}
   if(t>364)for(const k in buys)if(+k>364)pay(+k);
-  cacheT=t;return cache={index,gems,got,log,streak,best,hab,min,rare}}
+  cacheT=t;return cache={index,gems,got,log,streak,best,hab,min,rare,town,run7,wks,tg}}
 const buy=id=>{const c=byId[id],r=calc();if(!c||r.got.has(id)||r.gems<PRICE||!missed(c))return false;S.buys.push({id,on:Math.max(0,today())});save();return true};
+const canBuild=()=>{const r=calc();return today()>=DEC&&r.town.length<TOWN.length&&r.gems>=TPRICE};
+const build=()=>{if(!canBuild())return false;const n=S.buys.filter(b=>b.id.startsWith('town-')).length;S.buys.push({id:'town-'+(n+1),on:Math.max(0,today())});save();return true};
 const missed=c=>c.day<today()||(c.day===today()&&day(c.day).f&&tierOf(c.day).k<4);
 /* Photos that the user adds are kept in the browser's own database */
 const db=new Promise(r=>{try{const q=indexedDB.open('magic-of-america-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
@@ -127,7 +131,7 @@ window.Store={mergeDay,mergeHead,head,str,absorb,persist,used,get acct(){return 
   const all=await raw.all();for(const k in all)if(!k.includes('/')){if(!S.pics[k])await photo.set(k,all[k]);await raw.set(k,null)}del(KEY);persist();window.dispatchEvent(new CustomEvent('moa-save'))},
  /* Remove an account's copy from this device */
  async forget(uid){del(KEY+'-u-'+uid);const all=await raw.all();for(const k in all)if(k.startsWith(uid+'/'))await raw.set(k,null)},
- PRICE,HABIT,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,
+ PRICE,HABIT,TPRICE,TMAX,DEC,canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,
  get S(){return S},get practice(){return practice},
  setPractice(on){practice=on;queueMicrotask(()=>window.dispatchEvent(new CustomEvent('moa-mode')));const c0=S.cats,s0=S.subs;on?put(KEY+'-mode','practice'):del(KEY+'-mode');load();cache=null;if(on&&S.sim==null){S.sim=0;S.start=0;S.cats=structuredClone(c0);S.subs=structuredClone(s0);save()}},
  endPractice(){del(KEYP);this.setPractice(false)},
