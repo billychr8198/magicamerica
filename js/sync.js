@@ -49,7 +49,7 @@ function start(){stop();if(!user)return;if(S.practice){set('paused');return}set(
 const stop=()=>{stops.forEach(f=>f());stops=[];clearTimeout(timer)};
 
 /* The first time an account opens on a device that already has lists */
-function greet(had){const n=S.used(S.guest());if(!n||S.acct.apart)return;if(!had)S.adopt().then(()=>say('moa-remote'));else say('moa-guest',n)}
+function greet(had){const g=S.guest(),n=S.used(g);if(S.acct.apart)return;if(!n){if(g.cats.length||g.subs.length)S.adopt().then(()=>say('moa-remote'));return}if(!had)S.adopt().then(()=>say('moa-remote'));else say('moa-guest',n)}
 C.adopt=()=>S.adopt().then(()=>say('moa-remote'));
 
 const left=()=>{const o=S.S.out;return Object.keys(o.days).length+Object.keys(o.pics).length+(o.head?1:0)};

@@ -9,6 +9,11 @@ window.CATS={
  presidents:{t:'Presidents',one:'a president',n:46},
  art:{t:'Paintings and sculptures',one:'a work of art',n:45}};
 window.KINDS={work:'Work',study:'Study',health:'Health',home:'Home',people:'People',rest:'Rest'};
+/* the categories above that count as study and work hours at first. Every person can change this on the site. */
+window.HOURKINDS=['work','study'];
+window.COLORS=['#0A3161','#3D6799','#B31942','#8A5A05','#2F6B4F','#5B6675','#5B3A8C','#0F6674','#9C2B6E','#4A3526'];
+window.COLORNAMES=['Navy','Denim','Red','Bronze','Green','Grey','Purple','Teal','Berry','Brown'];
+window.SUBTYPES={course:['Course','Courses'],project:['Project','Projects'],assignment:['Assignment','Assignments']};
 window.TIERS=[
  {k:0,min:0,max:30,boost:-.30,gems:-3,t:'Below 30%'},
  {k:1,min:30,max:50,boost:-.15,gems:-1,t:'30 to 49%'},
@@ -84,5 +89,7 @@ window.FAQ=[
  ['How do the indicators grow?','Each day changes all eight by the same percentage, and each change builds on the last one, like compound interest. A perfect year multiplies them by almost nine. The starting figures are real, and everything after that is a game.'],
  ['Can I start later in the year?','Yes. Set your first day in Settings. Days before it do not count against you, and their cards can be opened with gems.'],
  ['Can I correct a past day?','Yes. Open the day from the flag or the calendar and change its list. Gems, indicators and cards are worked out again from your lists.'],
+ ['How do I earn a rare card?','Give a task a start and an end, choose a category that counts as study or work, and tick it when it is done. Its time is added to your hours, and every 50 hours turn over one rare card. There are 30, and the last one is at 1,500 hours. Gems cannot open them.'],
+ ['Can I change the categories?','Yes. Press “Edit categories” under the box for a new task, or open Settings. You can add, rename, recolor and remove them, and choose which ones count as study and work hours. The report on the Hours page uses the same choice.'],
  ['What is the Private tab?','A tracker with one yes-or-no answer a day about masturbation. No adds five gems and yes takes five, and an empty day changes nothing. The answers are kept with your lists and in your backup. They are left out of the progress report and its table.'],
  ['Where is my data?','Without an account, only in this browser on this device. When you sign in with the button at the top, your lists, notes, cards and pictures are also kept in your account and show up on your other devices. You can save a backup in Settings either way.']];

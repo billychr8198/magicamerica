@@ -23,12 +23,14 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | --- | --- |
 | `index.html`, `css`, `js` | The site |
 | `js/cards.js` | The 365 cards, with seven sentences each |
+| `js/rare.js` | The 30 rare cards and their six ranks |
 | `js/firebase-config.js` | Your Firebase values, empty at first |
 | `js/sync.js`, `js/firebase-sdk.js` | Accounts and syncing |
 | `firestore.rules` | Rules to paste into Firestore |
 | `js/words.js` | Rewards, indicators, holidays, daily lines |
 | `assets/img` | 315 photos |
 | `assets/friends`, `assets/scenes` | The carved eagle, animals, objects, parade and the twelve monthly scenes |
+| `assets/rare` | Pictures of the 30 rare cards |
 | `assets/audio` | Three tunes and the sounds |
 | `CREDITS.md` | Source page of every photo |
 
@@ -43,6 +45,16 @@ Without an account, your lists are stored only in your browser. *Settings > Save
 The eagle on the Today page follows your list. It grows at 100 and at 200 cards. The young eagle has five moods, and the two older ones have one picture each so far.
 
 To add a mood, save a transparent picture as `assets/friends/eagle-teen-proud.webp` (or `eagle-adult-tired.webp`, and so on) and add the mood to `have` in the `EAGLE` block of `js/words.js`. The moods are `tired`, `unsure`, `steady`, `proud` and `flying`.
+
+## Study and work hours
+
+A time block adds its hours when it is ticked, has a start and an end, and is in a category that counts. Two blocks at the same time are counted once. The *Hours* tab adds them up by course, project, assignment and category for the last 7 days, a month, the year or your own dates. It prints, and it downloads as a table.
+
+Categories, courses, projects and assignments are edited on the site: use the links under the task form on *Today*, the buttons on *Hours*, or *Settings*. Removing one takes it off the menus, and old tasks keep its name.
+
+## The rare cards
+
+Every 50 hours turn over one rare card, up to 30 cards at 1,500 hours. Gems cannot open them. If you untick hours, the card turns back. Names, texts, order and ranks are in `js/rare.js`.
 
 ## The Private tab
 

@@ -2,7 +2,7 @@
 
 Photos: Wikimedia Commons, reduced in size. Each page below names the author and the licence.
 
-Map: US Census Bureau, through us-atlas (ISC). Typefaces: Big Shoulders and Overpass (SIL Open Font License 1.1). Tunes: public domain, rendered with FluidR3 samples (MIT).
+Map: US Census Bureau, through us-atlas (ISC). Typefaces: Big Shoulders and Overpass (SIL Open Font License 1.1). Tunes: public domain, rendered with FluidR3 samples (MIT). Pictures of the rare cards: made for this site with ChatGPT.
 
 * Alabama: https://commons.wikimedia.org/wiki/File:Little_River_Canyon_National_Park%2CGaylesville%2CAL.jpg
 * Alaska: https://commons.wikimedia.org/wiki/File:Mendenhall_Glacier_(Winter).jpg
