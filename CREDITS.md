@@ -327,3 +327,5 @@ The pictures in `assets/friends` and `assets/scenes` were made for this site wit
 ## Portraits
 
 The portraits in `assets/portraits` were supplied by the owner of the site. The carved athletes were made with ChatGPT.
+
+The guided meditations are embedded from YouTube and belong to their makers: [Calm](https://www.youtube.com/@calm), [Lavendaire](https://www.youtube.com/@lavendaire) and [Tresnany Moonlight](https://www.youtube.com/@tresnany_moonlight). No copy of them is stored in this project.

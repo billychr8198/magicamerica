@@ -23,6 +23,7 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | --- | --- |
 | `index.html`, `css`, `js` | The site |
 | `js/cards.js` | The 365 cards, with seven sentences each |
+| `js/calm.js` | The guided meditations and the 20 journal questions |
 | `js/rare.js` | The 30 rare cards and their six ranks |
 | `js/firebase-config.js` | Your Firebase values, empty at first |
 | `js/sync.js`, `js/firebase-sdk.js` | Accounts and syncing |
@@ -56,6 +57,12 @@ Categories, courses, projects and assignments are edited on the site: use the li
 ## The rare cards
 
 Every 50 hours turn over one rare card, up to 30 cards at 1,500 hours. Gems cannot open them. If you untick hours, the card turns back. Names, texts, order and ranks are in `js/rare.js`.
+
+## Meditation and journaling
+
+The three guided meditations play from YouTube, inside the page. To add one, copy a line in `js/calm.js` and change the YouTube id. *Breathe with the sun* is a silent timer that also works without internet. *Add your own video* keeps a file in the browser of that device only; it is never uploaded. A meditation is counted when it ends, or with *I finished it*.
+
+The 20 questions are in `js/calm.js` too. Answers are saved by question number, so add new questions at the end of the list. One of them comes up each day, and every question shows what was answered before. The journal can be downloaded as a text file.
 
 ## The Private tab
 
