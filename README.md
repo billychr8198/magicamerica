@@ -27,6 +27,7 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | `js/rare.js` | The 30 rare cards and their six ranks |
 | `js/firebase-config.js` | Your Firebase values, empty at first |
 | `js/sync.js`, `js/firebase-sdk.js` | Accounts and syncing |
+| `js/focus.js` | The link with the Oranje Uurwerk focus timer |
 | `firestore.rules` | Rules to paste into Firestore |
 | `js/words.js` | Rewards, indicators, holidays, daily lines |
 | `assets/img` | 315 photos |
@@ -53,6 +54,14 @@ To add a mood, save a transparent picture as `assets/friends/eagle-teen-proud.we
 A time block adds its hours when it is ticked, has a start and an end, and is in a category that counts. Two blocks at the same time are counted once. The *Hours* tab adds them up by course, project, assignment and category for the last 7 days, a month, the year or your own dates. It prints, and it downloads as a table.
 
 Categories, courses, projects and assignments are edited on the site: use the links under the task form on *Today*, the buttons on *Hours*, or *Settings*. Removing one takes it off the menus, and old tasks keep its name.
+
+## The focus timer
+
+[Oranje Uurwerk](https://billychr8198.github.io/Orange-Uurwerk/) opens in the *Timer* tab. *Focus* next to a task of today takes that task to the timer. Each round lands on the calendar with its real start and end, without the pauses, and adds to the hours. Ticking the task stays up to the user, and a round never changes the gems or the percentage of the day. When a task was planned and also focused on, the longer of the two counts.
+
+A round can be switched to *General* in the timer or under the list of the day. It is then kept as General Focus and not counted.
+
+Finishing the 84 hours of the timer gives 168 gems, once (`UURWERK` at the top of `js/store.js`). In a browser both sites share, this works without an account. On more devices it needs an account and the newest `firestore.rules`.
 
 ## The rare cards
 
