@@ -4,7 +4,7 @@ const cfg=window.FIREBASE_CONFIG||(typeof firebaseConfig!=='undefined'?firebaseC
 const say=(k,d)=>window.dispatchEvent(new CustomEvent(k,{detail:d}));
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let F=null,auth=null,fs=null,user=null,stops=[],timer=0,busy=false,again=false,leaving=false;
-const C=window.Cloud={ready,broken:!window.FIREBASE_CONFIG&&typeof firebaseConfig==='undefined',state:S.acct?'loading':'out',err:'',at:0,get user(){return user||S.acct}};
+const C=window.Cloud={ready,broken:!window.FIREBASE_CONFIG&&typeof firebaseConfig==='undefined',state:S.acct?'loading':'out',err:'',at:0,timers:{},get user(){return user||S.acct}};
 const set=(state,err='')=>{if(C.state===state&&C.err===err)return;C.state=state;C.err=err;say('moa-cloud')};
 
 /* Plain words for what went wrong. Most first-day problems are a switch in the Firebase console. */
@@ -32,7 +32,8 @@ C.text=text;
 async function sdk(){if(F)return F;if(!ready)throw{code:'auth/invalid-api-key'};const m=await import(new URL('firebase-sdk.js',base).href).catch(()=>{throw{code:'auth/network-request-failed'}});if(F)return F;
   const app=m.initializeApp(cfg,'magic-of-america');auth=m.getAuth(app);fs=m.getFirestore(app);auth.useDeviceLanguage();
   F=m;m.onAuthStateChanged(auth,changed);await auth.authStateReady();return F}
-const ur=()=>F.doc(fs,'uurwerk',user.uid),ulog=()=>F.collection(ur(),'log');
+/* the focus timers: their collection, and where the time of the last round that was read is kept */
+const TIMERS={uurwerk:'lastU',precinct60:'lastN'},ur=t=>F.doc(fs,t,user.uid),ulog=t=>F.collection(ur(t),'log');
 const root=()=>F.doc(fs,'magicOfAmerica',user.uid),days=()=>F.collection(root(),'days'),pics=()=>F.collection(root(),'pictures');
 
 async function changed(u){if(leaving)return;user=u;if(!u){stop();if(S.acct)set('expired');else set('out');return}
@@ -47,14 +48,14 @@ function start(){stop();if(!user)return;if(S.practice){set('paused');return}set(
   stops=[F.onSnapshot(root(),live,once(s=>{if(s.exists()){had=true;S.absorb({},S.clean(s.data()),'cloud')}}),fail),
    F.onSnapshot(F.query(days(),F.where('t0','>',since(S.S.last))),live,once(s=>{const o={};let l=S.S.last;s.docChanges().forEach(c=>{if(c.type==='removed'||c.doc.metadata.hasPendingWrites)return;const d=c.doc.data();o[c.doc.id]=d;l=Math.max(l,d.t0?.toMillis?.()||0)});if(Object.keys(o).length){had=true;S.absorb(S.clean({days:o}).days,null,'cloud');S.S.last=l;S.persist()}}),fail),
    F.onSnapshot(F.query(pics(),F.where('t0','>',since(S.S.lastP))),live,once(async s=>{let l=S.S.lastP;for(const c of s.docChanges()){if(c.type==='removed'||c.doc.metadata.hasPendingWrites)continue;const d=c.doc.data(),id=c.doc.id;l=Math.max(l,d.t0?.toMillis?.()||0);if(!S.byId[id]||(d.b&&!/^data:image\/(jpeg|png|webp);base64,/.test(d.b)))continue;const blob=d.b?await(await fetch(d.b)).blob():null;if(!mine())return;if(await S.photo.fromCloud(id,blob,+d.m||0))say('moa-picture',id)}if(mine()&&l>S.S.lastP){S.S.lastP=l;S.persist()}}),fail)];
-  /* The focus timer of the same account. When its rules are not published yet, this part stays silent and the rest works. */
+  /* The focus timers of the same account. When their rules are not published yet, this part stays silent and the rest works. */
   const no=()=>{};
-  uu=[F.onSnapshot(ur(),s=>{if(!mine())return;C.uurwerk=s.exists()?s.data():null;say('moa-uurwerk')},no),
-   F.onSnapshot(F.query(ulog(),F.where('t0','>',since(S.S.lastU))),s=>{if(!mine())return;const L=[];let l=S.S.lastU;s.docChanges().forEach(c=>{if(c.type==='removed'||c.doc.metadata.hasPendingWrites)return;const d=c.doc.data();L.push({...d,id:c.doc.id});l=Math.max(l,d.t0?.toMillis?.()||0)});if(!L.length)return;const n=S.focusIn(L);if(l>S.S.lastU){S.S.lastU=l;S.persist()}if(n.length)say('moa-rounds',n)},no)]}
+  uu=Object.entries(TIMERS).flatMap(([t,mark])=>[F.onSnapshot(ur(t),s=>{if(!mine())return;C.timers[t]=s.exists()?s.data():null;say('moa-timers')},no),
+   F.onSnapshot(F.query(ulog(t),F.where('t0','>',since(S.S[mark]))),s=>{if(!mine())return;const L=[];let l=S.S[mark];s.docChanges().forEach(c=>{if(c.type==='removed'||c.doc.metadata.hasPendingWrites)return;const d=c.doc.data();L.push({...d,id:c.doc.id});l=Math.max(l,d.t0?.toMillis?.()||0)});if(!L.length)return;const n=S.focusIn(L);if(l>S.S[mark]){S.S[mark]=l;S.persist()}if(n.length)say('moa-rounds',n)},no)])}
 let uu=[];
 /* A round was changed here: change it in the timer as well */
-C.round=(id,p)=>{if(!user||!uu.length)return;F.runTransaction(fs,async tx=>{const r=F.doc(ulog(),id),d=await tx.get(r);if(d.exists()&&(+d.data().u||0)<p.u)tx.set(r,{...d.data(),...p,t0:F.serverTimestamp()})}).catch(()=>{})};
-const stop=()=>{stops.forEach(f=>f());stops=[];uu.forEach(f=>f());uu=[];C.uurwerk=null;clearTimeout(timer)};
+C.round=(t,id,p)=>{if(!user||!uu.length)return;F.runTransaction(fs,async tx=>{const r=F.doc(ulog(t),id),d=await tx.get(r);if(d.exists()&&(+d.data().u||0)<p.u)tx.set(r,{...d.data(),...p,t0:F.serverTimestamp()})}).catch(()=>{})};
+const stop=()=>{stops.forEach(f=>f());stops=[];uu.forEach(f=>f());uu=[];C.timers={};clearTimeout(timer)};
 
 /* The first time an account opens on a device that already has lists */
 function greet(had){const g=S.guest(),n=S.used(g);if(S.acct.apart)return;if(!n){if(g.cats.length||g.subs.length||g.rem.length)S.adopt().then(()=>say('moa-remote'));return}if(!had)S.adopt().then(()=>say('moa-remote'));else say('moa-guest',n)}
@@ -90,7 +91,7 @@ C.signOut=async()=>{const uid=S.acct?.uid;if(S.practice)S.endPractice();S.save()
   leaving=true;try{stop();await sdk().catch(()=>{});if(auth)await F.signOut(auth)}finally{leaving=false}user=null;S.open(null);await S.forget(uid);set('out');say('moa-account');return true};
 C.password=()=>!!user?.providerData.some(p=>p.providerId==='password');
 C.erase=async pw=>{const u=user;if(!u)throw{code:'auth/network-request-failed'};if(C.password())await F.reauthenticateWithCredential(u,F.EmailAuthProvider.credential(u.email,pw));else await F.reauthenticateWithPopup(u,new F.GoogleAuthProvider());
-  stop();leaving=true;try{try{const a=(await F.getDocs(ulog())).docs;for(let i=0;i<a.length;i+=200){const b=F.writeBatch(fs);a.slice(i,i+200).forEach(d=>b.delete(d.ref));await b.commit()}const b=F.writeBatch(fs);b.delete(ur());await b.commit()}catch(e){}
+  stop();leaving=true;try{for(const t in TIMERS)try{const a=(await F.getDocs(ulog(t))).docs;for(let i=0;i<a.length;i+=200){const b=F.writeBatch(fs);a.slice(i,i+200).forEach(d=>b.delete(d.ref));await b.commit()}const b=F.writeBatch(fs);b.delete(ur(t));await b.commit()}catch(e){}
    for(const c of [days(),pics()]){const a=(await F.getDocs(c)).docs;for(let i=0;i<a.length;i+=200){const b=F.writeBatch(fs);a.slice(i,i+200).forEach(d=>b.delete(d.ref));await b.commit()}}const b=F.writeBatch(fs);b.delete(root());await b.commit();await F.deleteUser(u);user=null;S.open(null);await S.forget(u.uid);set('out');say('moa-account')}catch(e){leaving=false;start();throw e}finally{leaving=false}};
 
 addEventListener('moa-save',()=>{if(user&&!S.practice){if(left()&&C.state==='synced')set('syncing');later()}});
@@ -98,8 +99,8 @@ addEventListener('moa-mode',()=>{if(!user)return;start()});
 addEventListener('online',()=>{if(user)push();else if(!F)C.boot()});addEventListener('offline',()=>{if(user)set('offline')});
 document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(left())push()}else if(C.state==='offline')push()});
 C.warm=()=>{sdk().catch(()=>{})};
-/* The timer has the same account, so signing in there opens this site as well */
-const there=()=>{try{return!!localStorage.getItem('oranje-uurwerk-account')}catch(e){return false}};
-addEventListener('storage',e=>{if(e.key==='oranje-uurwerk-account'&&e.newValue&&!user)C.boot()});
+/* The timers have the same account, so signing in there opens this site as well */
+const SAME=['oranje-uurwerk-account','precinct60-account'],there=()=>{try{return SAME.some(k=>localStorage.getItem(k))}catch(e){return false}};
+addEventListener('storage',e=>{if(SAME.includes(e.key)&&e.newValue&&!user)C.boot()});
 C.boot=()=>{if(!S.acct&&!(ready&&there()))return;if(!ready){S.open(null);set('out');say('moa-account');return}sdk().catch(e=>set(navigator.onLine?'error':'offline',navigator.onLine?text(e):''))};
 })();

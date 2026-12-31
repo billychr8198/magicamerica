@@ -23,5 +23,14 @@ service cloud.firestore {
       }
     }
 
+    // Precinct 60: the same, for the second timer.
+    match /precinct60/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /log/{round} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
   }
 }

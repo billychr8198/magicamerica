@@ -1,46 +1,62 @@
-/* The Oranje Uurwerk focus timer. It lives on the same address, so its rounds can be read from this browser, and with
-   an account they also arrive from other devices (js/sync.js). Every round becomes a block on the calendar.
-   This file reads the rounds, keeps the small clock in the bar, and holds the timer itself for the Timer tab. */
+/* The focus timers: Oranje Uurwerk and Precinct 60. The user picks one, and can change at any time. They live on the
+   same address, so their rounds can be read from this browser, and with an account they also arrive from other devices
+   (js/sync.js). Every round becomes a block on the calendar. This file reads the rounds, keeps the small clock in the
+   bar, and holds the timers themselves for the Timer tab. */
 (function(){
-const S=Store,UK='oranje-uurwerk-v1',UA='oranje-uurwerk-account',ASK='oranje-uurwerk-request',PAGE='../Orange-Uurwerk/?embed=1#timer';
+const S=Store;
+/* id is also the collection in Firestore. mark: how the id of a round starts, so a round is changed in the right timer. */
+const LIST=[
+ {id:'uurwerk',name:'Oranje Uurwerk',key:'oranje-uurwerk-v1',acct:'oranje-uurwerk-account',req:'oranje-uurwerk-request',page:'../Orange-Uurwerk/?embed=1#timer',link:'UurwerkLink',lock:'uurwerk-open',mark:'',pic:'assets/timers/uurwerk.webp',
+  text:'Build the Netherlands. Every hour opens a card: provinces, inventions, legends and famous paintings.',won:'You finished every hour of Oranje Uurwerk.'},
+ {id:'precinct60',name:'Precinct 60',key:'precinct60-v4',acct:'precinct60-account',req:'precinct60-request',page:'../NYPD-Timer/?embed=1#duty',link:'Precinct60Link',lock:'precinct60-open',old:'precinct60.v3',mark:'p6_',pic:'assets/timers/precinct60.webp',
+  text:'Light up New York. Every hour opens a true story from NYPD history and a window in the skyline.',won:'You lit all 84 windows in Precinct 60.'}];
+const by=Object.fromEntries(LIST.map(t=>[t.id,t]));
 const say=(k,d)=>window.dispatchEvent(new CustomEvent(k,{detail:d}));
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}},json=k=>{try{return JSON.parse(ls(k))}catch(e){return null}};
-/* Which timer belongs to the year that is open here? Never the one of another person's account. */
-const slot=()=>{const a=json(UA);return!a?UK:S.acct&&S.acct.uid===a.uid?UK+'-u-'+a.uid:null};
-const here=()=>{const k=slot();return k?json(k):null};
-const away=()=>S.acct&&Cloud.uurwerk||null;
+/* Which copy of a timer belongs to the year that is open here? Never the one of another person's account. */
+const slot=t=>{const a=json(t.acct);return!a?t.key:S.acct&&S.acct.uid===a.uid?t.key+'-u-'+a.uid:null};
+const here=t=>{const k=slot(t);return k?json(k):null};
+const away=t=>S.acct&&Cloud.timers?.[t.id]||null;
 const gone=t=>t.running?Math.max(0,Date.now()-t.startedAt):0;
-const F=window.Focus={first:0,
- /* the timer as it is now: mode, running, left (ms) and what it is for. Null when nothing is going on. */
- now(){if(S.practice)return null;const a=here(),b=away(),o=!a?.timer?b:!b?.timer?a:(b.timer.at||0)>(a.timer.at||0)?b:a,t=o?.timer;if(!t)return null;
+/* one timer as it is now: mode, running, left (ms) and what it is for. Null when nothing is going on. */
+function look(T){const a=here(T),b=away(T),o=!a?.timer?b:!b?.timer?a:(b.timer.at||0)>(a.timer.at||0)?b:a,t=o?.timer;if(!t)return null;
   const el=(+t.elapsedBefore||0)+gone(t),left=t.durationMs-el;if(left<=0||(!t.running&&!(t.mode==='focus'&&el>0)))return null;
-  const L=o.link||{},own=(o.tasks||[]).find(x=>x.id===o.activeTaskId&&!x.done);return{mode:t.mode,running:!!t.running,left,k:L.k||'',g:!!L.g,x:t.mode==='focus'?L.g?'General Focus':L.x||own?.title||'Focus':'Break'}},
- /* change a round here and in the timer */
- set(id,patch){const p=S.setRound(id,patch);if(!p)return;const k=slot(),o=k&&json(k);
+  const L=o.link||{},own=(o.tasks||[]).find(x=>x.id===o.activeTaskId&&!x.done);return{id:T.id,mode:t.mode,running:!!t.running,left,k:L.k||'',g:!!L.g,x:t.mode==='focus'?L.g?'General Focus':L.x||own?.title||'Focus':'Break'}}
+const F=window.Focus={first:0,prizes:[],LIST,by,
+ /* the timer that the user chose on this device; someone who is already in the middle of a round has chosen */
+ get chosen(){const c=S.S.set.timer;if(by[c])return c;const n=F.now();return n?n.id:''},
+ choose(id){if(!by[id])return;S.S.set.timer=id;S.persist();F.show()},
+ /* the clock in the bar: a running timer first, then the chosen one, then one that is paused */
+ now(){if(S.practice)return null;const L=LIST.map(look).filter(Boolean);return L.find(n=>n.running&&n.id===S.S.set.timer)||L.find(n=>n.running)||L.find(n=>n.id===S.S.set.timer)||L[0]||null},
+ look:id=>look(by[id]),
+ /* how many of the 84 hours are done */
+ hours(id){const a=here(by[id])?.progress,b=away(by[id])?.progress;return Math.min(84,Math.max(Math.floor((+a?.focusMs||0)/36e5+1e-6),+a?.celebrated||0,+b?.celebrated||0,Math.floor((+json(by[id].old)?.totalMin||0)/60)))},
+ /* change a round here and in its timer */
+ set(id,patch){const p=S.setRound(id,patch);if(!p)return;const T=LIST.find(t=>t.mark&&id.startsWith(t.mark))||LIST[0],k=slot(T),o=k&&json(k);
   if(o?.log?.[id]){Object.assign(o.log[id],p);(o.out??={})[id]=1;try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
-  Cloud.round?.(id,p)},
- /* take a task to the timer */
- ask(t,day){try{localStorage.setItem(ASK,JSON.stringify({embed:1,k:t.id,kd:day,x:t.x,c:t.c,p:t.p||'',at:Date.now()}))}catch(e){}frame(w=>w.UurwerkLink.ask())},
- pause(){frame(w=>w.UurwerkLink.pause())},resume(){frame(w=>w.UurwerkLink.resume())},open:()=>frame(()=>{})};
+  Cloud.round?.(T.id,id,p)},
+ /* take a task to the timer. Without a choice yet, the task waits for it. */
+ ask(t,day){const id=F.chosen;if(!id){F.wait=[t,day];return}F.wait=null;const T=by[id];try{localStorage.setItem(T.req,JSON.stringify({embed:1,k:t.id,kd:day,x:t.x,c:t.c,p:t.p||'',at:Date.now()}))}catch(e){}frame(id,w=>w[T.link].ask())},
+ pause(id){frame(id,w=>w[by[id].link].pause())},resume(id){frame(id,w=>w[by[id].link].resume())},
+ open(){const id=F.chosen;if(id)frame(id,()=>{});F.show()},
+ show(){const id=F.chosen;LIST.forEach(T=>{if(T.fr)T.fr.hidden=T.id!==id})}};
 
-/* The timer page is loaded once and then stays, so that a round keeps running while you use the other pages. */
-let fr=null,todo=[];
-function frame(fn){if(fr?.ok)return fn(fr.contentWindow);todo.push(fn);if(fr)return;
-  fr=document.createElement('iframe');fr.title='Oranje Uurwerk focus timer';fr.allow='autoplay; fullscreen';fr.src=PAGE;fr.className='uurwerk';document.querySelector('#clockwork').append(fr);
-  fr.addEventListener('load',()=>{let n=0;const go=()=>{const w=fr.contentWindow;if(w.UurwerkLink?.ready){fr.ok=true;todo.splice(0).forEach(f=>f(w))}else if(n++<80)setTimeout(go,100);else todo=[]};go()})}
-/* A round is running, but no window with the timer is open: open it out of sight, so that the round ends on time and the bell rings. */
+/* A timer page is loaded once and then stays, so that a round keeps running while you use the other pages. */
+function frame(id,fn){const T=by[id];if(T.fr?.ok)return fn(T.fr.contentWindow);(T.todo??=[]).push(fn);if(T.fr)return;
+  const fr=T.fr=document.createElement('iframe');fr.title=T.name+' focus timer';fr.allow='autoplay; fullscreen';fr.src=T.page;fr.className='uurwerk';fr.hidden=T.id!==F.chosen;document.querySelector('#clockwork').append(fr);
+  fr.addEventListener('load',()=>{let n=0;const go=()=>{const w=fr.contentWindow;if(w[T.link]?.ready){fr.ok=true;T.todo.splice(0).forEach(f=>f(w))}else if(n++<80)setTimeout(go,100);else T.todo=[]};go()})}
+/* A round is running, but no window with its timer is open: open it out of sight, so that the round ends on time and the bell rings. */
 let looked=0;
-async function keep(){if(fr||S.practice||Date.now()-looked<4000)return;const t=here()?.timer;if(!t?.running)return;looked=Date.now();
-  if(navigator.locks?.query){try{const q=await navigator.locks.query();if(q.held.some(l=>l.name==='uurwerk-open'))return}catch(e){}}frame(()=>{})}
+async function keep(){if(S.practice||Date.now()-looked<4000)return;const L=LIST.filter(T=>!T.fr&&here(T)?.timer?.running);if(!L.length)return;looked=Date.now();
+  let held=[];if(navigator.locks?.query){try{held=(await navigator.locks.query()).held.map(l=>l.name)}catch(e){}}L.forEach(T=>{if(!held.includes(T.lock))frame(T.id,()=>{})})}
 
 /* Bring finished rounds to the calendar */
-function take(quiet){if(S.practice)return;const o=here();if(o?.log){const L=S.focusIn(Object.values(o.log));if(L.length){if(quiet)F.first+=L.length;else say('moa-rounds',L)}}
-  gift(o?.progress?.doneAt)}
-function gift(at){if(at&&S.reward(+at)){F.prize=true;say('moa-reward')}}
+function take(quiet){if(S.practice)return;for(const T of LIST){const o=here(T);if(o?.log){const L=S.focusIn(Object.values(o.log));if(L.length){if(quiet)F.first+=L.length;else say('moa-rounds',L)}}gift(T.id,o?.progress?.doneAt)}}
+function gift(id,at){if(at&&S.reward(id,+at)){F.prizes.push(id);say('moa-reward')}}
 take(true);
-addEventListener('storage',e=>{if(e.key===UA||(e.key&&e.key===slot())){take();say('moa-clock')}});
-addEventListener('moa-uurwerk',()=>{gift(away()?.progress?.doneAt);say('moa-clock')});
-['moa-account','moa-mode'].forEach(k=>addEventListener(k,()=>{take();say('moa-clock')}));
+addEventListener('storage',e=>{if(e.key&&LIST.some(T=>e.key===T.acct||e.key===slot(T))){take();say('moa-clock')}});
+addEventListener('moa-timers',()=>{LIST.forEach(T=>gift(T.id,away(T)?.progress?.doneAt));say('moa-clock')});
+['moa-account','moa-mode'].forEach(k=>addEventListener(k,()=>{take();F.show();say('moa-clock')}));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)take()});
 setInterval(()=>{say('moa-clock');keep()},1000);setTimeout(keep,600);
 })();
