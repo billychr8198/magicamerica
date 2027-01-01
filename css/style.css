@@ -715,3 +715,6 @@ a.gems{color:inherit;text-decoration:none;border-radius:9px;padding:7px 10px;gap
 @media (min-width:901px) and (max-width:1420px){.top:has(.clock:not([hidden])) .tabs svg,.top:has(.clock:not([hidden])) .brand span{display:none}}
 @media (max-width:350px){.brand span{display:none}}
 .indw{margin-bottom:38px}.indw>p{margin:6px 0 0}.indw .fine{margin:0}
+/* an open timer has its own menu at the bottom of a phone, so this one makes room */
+.subs .back{display:none}
+@media (max-width:900px){.on-timer .tabs{display:none}.on-timer body{padding-bottom:0}.on-timer .toasts{bottom:calc(76px + env(safe-area-inset-bottom))}.on-timer .subs .back{display:block;margin-left:auto;color:var(--gold)}}
