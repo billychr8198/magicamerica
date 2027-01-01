@@ -55,13 +55,21 @@ A time block adds its hours when it is ticked, has a start and an end, and is in
 
 Categories, courses, projects and assignments are edited on the site: use the links under the task form on *Today*, the buttons on *Hours*, or *Settings*. Removing one takes it off the menus, and old tasks keep its name.
 
+## Gems and the gem shop
+
+The gem at the top opens the shop: rewards that the user writes, a day off, ten outfits for the eagle (`assets/outfits`, `OUTFITS` in `js/words.js`), a parade, town buildings and missed cards. What a day brings is in `TIERS` in `js/words.js`. The other amounts are at the top of `js/store.js`. Every purchase keeps its own price, so changing a price never touches what was bought before. A full day needs three tasks (`FULL`), from January 2.
+
+## The opening
+
+`js/opening.js` is the ceremony: curtain, parade, flag, promise, timer, countdown. It plays once for each year, and again from *Keep going*. The promise is sealed until December 31.
+
 ## The focus timers
 
 The *Timer* tab offers three timers, and the user picks one: [Oranje Uurwerk](https://billychr8198.github.io/Orange-Uurwerk/), [Precinct 60](https://billychr8198.github.io/NYPD-Timer/) or [Texas Rodeo Rush](https://billychr8198.github.io/Rodeo-Rush/). The row above the timer changes to another one. They are listed at the top of `js/focus.js`. *Focus* next to a task of today takes that task to the timer. Each round lands on the calendar with its real start and end, without the pauses, and adds to the hours. Ticking the task stays up to the user, and a round never changes the gems or the percentage of the day. When a task was planned and also focused on, the longer of the two counts.
 
 A round can be switched to *General* in the timer or under the list of the day. It is then kept as General Focus and not counted.
 
-Finishing a timer gives two gems for every hour, once for each timer: 168 for the 84 hours of Oranje Uurwerk and of Precinct 60, and 180 for the 90 hours of Texas Rodeo Rush (`PRIZES` at the top of `js/store.js`). In a browser that the sites share, this works without an account. On more devices it needs an account and the newest `firestore.rules`.
+The user commits to one timer, and the others are locked until it is finished. A change is possible until the first full hour. Rounds started in a locked timer are kept and count when that timer is free. Every full hour of focus gives 5 gems (`HOURG`). Finishing a timer gives a prize, once for each timer: 168 for the 84 hours of Oranje Uurwerk and of Precinct 60, and 180 for the 90 hours of Texas Rodeo Rush (`PRIZES` at the top of `js/store.js`). In a browser that the sites share, this works without an account. On more devices it needs an account and the newest `firestore.rules`.
 
 ## The rare cards
 
@@ -83,7 +91,7 @@ The 20 questions are in `js/calm.js` too. Answers are saved by question number, 
 
 ## The Private tab
 
-One yes-or-no answer a day. No adds 5 gems and yes takes 5. The amount is `HABIT` at the top of `js/store.js`. The answers are saved like your lists, so they are in your backup and your account, and they are left out of the progress report.
+One yes-or-no answer a day. No adds 2 gems and yes takes 2. The amount is `HABIT` at the top of `js/store.js`. The answers are saved like your lists, so they are in your backup and your account, and they are left out of the progress report.
 
 Seven days with No in a row build one of the 52 buildings in the town on that page, with a card and gems: 2 for the first week, 4 for the second, up to 20 a week. A day with Yes, or a past day without an answer, starts the week again. The gems then start at 2 again, and finished buildings stay. In December a missing building costs 30 gems. The numbers are `TMAX`, `TPRICE` and `DEC` at the top of `js/store.js`.
 

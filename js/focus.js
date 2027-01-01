@@ -1,4 +1,5 @@
-/* The focus timers: Oranje Uurwerk, Precinct 60 and Texas Rodeo Rush. The user picks one, and can change at any time. They live on the
+/* The focus timers: Oranje Uurwerk, Precinct 60 and Texas Rodeo Rush. The user commits to one, and the others are
+   locked until it is finished. Until the first full hour there is still a way back. They live on the
    same address, so their rounds can be read from this browser, and with an account they also arrive from other devices
    (js/sync.js). Every round becomes a block on the calendar. This file reads the rounds, keeps the small clock in the
    bar, and holds the timers themselves for the Timer tab. */
@@ -25,11 +26,13 @@ function look(T){const a=here(T),b=away(T),o=!a?.timer?b:!b?.timer?a:(b.timer.at
   const el=(+t.elapsedBefore||0)+gone(t),left=t.durationMs-el;if(left<=0||(!t.running&&!(t.mode==='focus'&&el>0)))return null;
   const L=o.link||{},own=(o.tasks||[]).find(x=>x.id===o.activeTaskId&&!x.done);return{id:T.id,mode:t.mode,running:!!t.running,left,k:L.k||'',g:!!L.g,x:t.mode==='focus'?L.g?'General Focus':L.x||own?.title||'Focus':'Break'}}
 const F=window.Focus={first:0,prizes:[],LIST,by,
- /* the timer that the user chose on this device; someone who is already in the middle of a round has chosen */
- get chosen(){const c=S.S.set.timer;if(by[c])return c;const n=F.now();return n?n.id:''},
- choose(id){if(!by[id])return;S.S.set.timer=id;S.persist();F.show()},
+ /* the timer that the user committed to, until it is finished */
+ get chosen(){return S.committed()},
+ /* still a way back: no full hour done since the choice */
+ get free(){const c=F.chosen;return!c||F.hours(c)<=(S.own('timer').b||0)},
+ choose(id){if(!by[id]||S.won(id)||S.practice||!F.free)return false;S.setOwn('timer',id,F.hours(id));F.show();return true},
  /* the clock in the bar: a running timer first, then the chosen one, then one that is paused */
- now(){if(S.practice)return null;const L=LIST.map(look).filter(Boolean);return L.find(n=>n.running&&n.id===S.S.set.timer)||L.find(n=>n.running)||L.find(n=>n.id===S.S.set.timer)||L[0]||null},
+ now(){if(S.practice)return null;const L=LIST.map(look).filter(Boolean);return L.find(n=>n.running&&n.id===F.chosen)||L.find(n=>n.running)||L.find(n=>n.id===F.chosen)||L[0]||null},
  look:id=>look(by[id]),
  /* how many hours of the game are done */
  hours(id){const a=here(by[id])?.progress,b=away(by[id])?.progress;return Math.min(by[id].hours,Math.max(Math.floor((+a?.focusMs||0)/36e5+1e-6),+a?.celebrated||0,+b?.celebrated||0,Math.floor((+json(by[id].old)?.totalMin||0)/60)))},

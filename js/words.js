@@ -21,10 +21,10 @@ window.REPEATS={week:'Every week',week2:'Every 2 weeks',month:'Every month'};
 window.SUBTYPES={course:['Course','Courses'],project:['Project','Projects'],assignment:['Assignment','Assignments']};
 window.TIERS=[
  {k:0,min:0,max:30,boost:-.30,gems:-3,t:'Below 30%'},
- {k:1,min:30,max:50,boost:-.15,gems:-1,t:'30 to 49%'},
- {k:2,min:50,max:75,boost:.15,gems:2,t:'50 to 74%'},
- {k:3,min:75,max:100,boost:.30,gems:4,t:'75 to 99%'},
- {k:4,min:100,max:101,boost:.60,gems:8,t:'100%'}];
+ {k:1,min:30,max:50,boost:-.15,gems:0,t:'30 to 49%'},
+ {k:2,min:50,max:75,boost:.15,gems:10,t:'50 to 74%'},
+ {k:3,min:75,max:100,boost:.30,gems:20,t:'75 to 99%'},
+ {k:4,min:100,max:101,boost:.60,gems:30,t:'100%'}];
 /* Starting figures are rounded real values from 2024 and 2025. After that the game takes over. */
 window.INDICATORS=[
  {t:'Gross domestic product',v:30.5,pre:'$',u:' trillion',d:2},
@@ -73,11 +73,11 @@ window.LINES=[
 window.EAGLE={ages:[['young',0,'Fledgling'],['teen',100,'Half grown'],['adult',200,'Grown up']],moods:['tired','unsure','steady','proud','flying'],
  have:{young:['tired','unsure','steady','proud','flying'],teen:['steady'],adult:['steady']},
  first:['One down. The first one is the hardest.','Good start. Keep the wind under you.'],half:['More than half of it is behind you.','You are over the ridge now.'],last:['One more, and the card of the day is yours.'],all:['That is the whole list. Finish the day when you are ready.'],
- no:['Noted. Five gems for you.','Written down. The row grows by one.'],yes:['Noted. Thank you for keeping an honest record.','Written down. Tomorrow is a new square.']};
+ no:['Noted. Two gems for you.','Written down. The row grows by one.'],yes:['Noted. Thank you for keeping an honest record.','Written down. Tomorrow is a new square.']};
 window.HOWDAY={
  great:['It went well','Good. Write down one thing that made it work while you still remember. That note is how a good day becomes a habit.'],
  mixed:['It was mixed','Mixed is what most real progress looks like. Pick the one task that still matters, give it a time tomorrow morning, and let the rest go.'],
- bad:['It went badly','Then it is over, and that is the best thing about it. The most it could cost you was 0.30% and three gems. One full day tomorrow earns back twice as much.'],
+ bad:['It went badly','Then it is over, and that is the best thing about it. The most it could cost you was 0.30% and three gems. One full day tomorrow earns back ten times as many gems.'],
  stopped:['I stopped for a while','Welcome back. The days you missed do not need an explanation. Open today, write three small tasks, and finish them. The missed cards will wait for you.']};
 window.STORIES=[
  ['Wilma Rudolph and the leg brace','She had polio as a small child and wore a brace until she was twelve. At twenty she won three gold medals in Rome in 1960.'],
@@ -89,7 +89,11 @@ window.STORIES=[
 window.FAQ=[
  ['When does a day count?','A day counts when you press "Finish the day", or by itself once midnight has passed. Until then you can change anything.'],
  ['What if I write no list at all?','A day without a list counts as 0%. It costs 0.30% and three gems, like any day below 30%.'],
- ['What are gems for?','Twenty-four gems, the reward of three full days, open the card of a day that you missed. You find those cards in the Collection. You cannot buy cards of days that have not come yet.'],
+ ['What are gems for?','Press the gem at the top to open the shop. You can buy rewards that you write yourself, a day off, outfits for the eagle, buildings for your town and a parade. Sixty gems, the reward of two full days, open the card of a day that you missed. Cards of days that have not come yet are not for sale.'],
+ ['How do I earn gems?','Mostly with real work. A full list of three tasks or more brings 30 gems, and 75% of it brings 20. Every full hour with the focus timer brings 5, and so does a deadline that you wrote down at least a day before and finish in time, up to three a day.'],
+ ['Why does a full day need three tasks?','So that one tiny task cannot win a card. A shorter list that is completely done counts like 75%.'],
+ ['How does a day off work?','It costs 150 gems. On that day you lose nothing, and your row of full days goes on. Anything you finish still pays. You can use it for today or for one of the last three days, twice in a month.'],
+ ['Why are the other timers locked?','You chose one timer, and the others wait until it is finished. You can still change your mind until your first full hour is done. Rounds from a locked timer are kept, and they count when that timer is free.'],
  ['Can my gems go below zero?','No. If a bad day costs more than you have, you stop at zero.'],
  ['How do the indicators grow?','Each day changes all eight by the same percentage, and each change builds on the last one, like compound interest. A perfect year multiplies them by almost nine. The starting figures are real, and everything after that is a game.'],
  ['Can I start later in the year?','Yes. Set your first day in Settings. Days before it do not count against you, and their cards can be opened with gems.'],
@@ -98,5 +102,18 @@ window.FAQ=[
  ['Can I change the categories?','Yes. Press “Edit categories” under the box for a new task, or open Settings. You can add, rename, recolor and remove them, and choose which ones count as study and work hours. The report on the Hours page uses the same choice.'],
  ['Can the site remind me when it is closed?','Yes, on an iPhone with the Home Screen app and on a Mac. Press the bell next to Deadlines and appointments on Today. It asks for your permission, and shows how to make the small free server that sends the reminders. Until then they appear while the site is open.'],
  ['Who can read my journal?','Only you. Your answers are kept with your lists: on this device, or in your account when you are signed in. The guided meditations play from YouTube, which can see that you watch them. Your own videos never leave this device.'],
- ['What is the Private tab?','A tracker with one yes-or-no answer a day about masturbation. No adds five gems and yes takes five, and an empty day changes nothing. The answers are kept with your lists and in your backup. They are left out of the progress report and its table.'],
+ ['What is the Private tab?','A tracker with one yes-or-no answer a day about masturbation. No adds two gems and yes takes two, and an empty day changes nothing. The answers are kept with your lists and in your backup. They are left out of the progress report and its table.'],
  ['Where is my data?','Without an account, only in this browser on this device. When you sign in with the button at the top, your lists, notes, cards and pictures are also kept in your account and show up on your other devices. You can save a backup in Settings either way.']];
+
+/* The eagle's wardrobe: file, name, price, how much bigger the picture is drawn (tall hats), and what he says in it */
+window.OUTFITS=[
+ ['cowboy','Cowboy',80,1.05,'Howdy. The list will not ride itself.'],
+ ['ranger','Park ranger',80,1.035,'Stay on the trail. One task, then the next.'],
+ ['baseball','Baseball player',120,1,'Keep your eye on the ball.'],
+ ['basketball','Basketball player',120,.97,'Free throws first. Then the big shots.'],
+ ['jazz','Jazz musician',160,1.035,'Find the rhythm, and the rest follows.'],
+ ['firefighter','Firefighter',160,1.07,'The most urgent one first.'],
+ ['graduate','Graduate',200,1.06,'Every page you read counts.'],
+ ['aviator','Aviator',240,1.01,'Clear skies. Ready for takeoff.'],
+ ['astronaut','Astronaut',320,.96,'One small task for you.'],
+ ['july-fourth','Fourth of July',400,1.175,'Every full day deserves a firework.']];

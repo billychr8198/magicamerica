@@ -1,6 +1,6 @@
 /* Data, dates and the reward rules. Everything is worked out from the lists themselves. */
 (function(){
-const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24,HABIT=5,TPRICE=30,TMAX=20,DEC=334,PRIZES={'uurwerk-84':168,'precinct60-84':168,'rodeorush-90':180};
+const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=60,HABIT=2,TPRICE=120,TMAX=20,RPRICE=150,SPRICE=60,HOURG=5,DUEG=5,FULL=3,PRIZES={'gift-open':50,'uurwerk-84':168,'precinct60-84':168,'rodeorush-90':180};
 const p2=n=>String(n).padStart(2,'0');
 const D=i=>new Date(Date.UTC(YEAR,0,1+i));
 const iso=i=>D(i).toISOString().slice(0,10);
@@ -9,7 +9,7 @@ const fmt=(i,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(D
 const MLEN=[31,28,31,30,31,30,31,31,30,31,30,31],MST=MLEN.reduce((a,l,i)=>(a.push(i?a[i-1]+MLEN[i-1]:0),a),[]);
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const realToday=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(YEAR,0,1))/864e5)};
-const blank=()=>({v:2,su:0,w:0,last:0,lastP:0,lastU:0,lastN:0,lastR:0,pics:{},out:{days:{},head:false,pics:{}},start:null,days:{},buys:[],cats:[],subs:[],rem:[],bell:null,set:{sound:true,vol:.6,tune:'america-the-beautiful',name:''}});
+const blank=()=>({v:2,su:0,w:0,last:0,lastP:0,lastU:0,lastN:0,lastR:0,pics:{},out:{days:{},head:false,pics:{}},start:null,days:{},buys:[],cats:[],subs:[],rem:[],wish:[],own:{},bell:null,set:{sound:true,vol:.6,tune:'america-the-beautiful',name:''}});
 let practice=false,S,mem={},cache=null,cacheT=null;
 /* Each task, note and finish mark carries the time of its last change (u, ju, fu), and deleted tasks leave a mark (del).
    Two devices can then change the same day, and mergeDay puts both versions together. */
@@ -35,15 +35,25 @@ const items=a=>(a||[]).map(q=>({id:q.id,t:q.t,k:q.k,h:!!q.h,c:q.c||'',x:!!q.x,u:
 const mergeItems=(a,b,w)=>{const m=new Map();for(const q of [...items(a),...items(b)]){if(q.u<=w)continue;const h=m.get(q.id);if(!h||later(q,h,'u'))m.set(q.id,q)}return items([...m.values()])};
 /* Reminders: k type, d date, s and e minutes, l place or link, n note, p course, a when to notify, h minutes of work needed,
    r repeat with rm the day of the month, dn when it was done, x removed. A removed one keeps only its mark. */
-const rems=a=>(a||[]).map(q=>q.x?{id:q.id,x:true,u:q.u||1,o:q.o||1}:{id:q.id,t:q.t,k:q.k,d:q.d,s:q.s??null,e:q.e??null,l:q.l||'',n:q.n||'',p:q.p||'',a:[...(q.a||[])],h:q.h||0,r:q.r||'',rm:q.rm||0,dn:q.dn||0,x:false,u:q.u||1,o:q.o||1}).sort((x,y)=>x.o-y.o||(x.id<y.id?-1:1));
+/* y: the days (1 is January 1) on which finishing this one in time brought gems */
+const paid=q=>q.y?.length?{y:[...new Set(q.y)].sort((a,b)=>a-b)}:{};
+const rems=a=>(a||[]).map(q=>q.x?{id:q.id,x:true,...paid(q),u:q.u||1,o:q.o||1}:{id:q.id,t:q.t,k:q.k,...paid(q),d:q.d,s:q.s??null,e:q.e??null,l:q.l||'',n:q.n||'',p:q.p||'',a:[...(q.a||[])],h:q.h||0,r:q.r||'',rm:q.rm||0,dn:q.dn||0,x:false,u:q.u||1,o:q.o||1}).sort((x,y)=>x.o-y.o||(x.id<y.id?-1:1));
 const mergeRems=(a,b,w)=>{const m=new Map();for(const q of [...rems(a),...rems(b)]){if(q.u<=w)continue;const h=m.get(q.id);if(!h||later(q,h,'u'))m.set(q.id,q)}return rems([...m.values()])};
 /* bell: the address of the reminder server, the secret name of this person's list there, and the hour of morning reminders */
 const bellOf=b=>b&&b.r?{s:b.s||'',r:b.r,m:b.m??540,u:b.u||1}:null;
 const mergeBell=(a,b)=>{a=bellOf(a);b=bellOf(b);return!a?b:!b?a:later(a,b,'u')?a:b};
+/* What was bought: g is the price at that time, x means taken back */
+const buyOf=b=>({id:b.id,on:b.on,a:b.a||1,...(b.g!=null?{g:b.g}:{}),...(b.x?{x:1}:{})});
+/* wish: the user's own rewards with their price. own: single choices that follow the account: open (the opening was seen),
+   vow (the promise for the year), timer (the timer that was committed to, b its hours at that moment), wear (the eagle's outfit). */
+const wishes=a=>(a||[]).map(q=>({id:q.id,t:q.t,g:q.g,x:!!q.x,u:q.u||1,o:q.o||1})).sort((x,y)=>x.o-y.o||(x.id<y.id?-1:1));
+const mergeWish=(a,b,w)=>{const m=new Map();for(const q of [...wishes(a),...wishes(b)]){if(q.u<=w)continue;const h=m.get(q.id);if(!h||later(q,h,'u'))m.set(q.id,q)}return wishes([...m.values()])};
+const OWN=['open','timer','vow','wear'],owns=o=>{const r={};for(const k of OWN)if(o?.[k])r[k]={v:o[k].v||'',b:o[k].b||0,at:o[k].at||1,u:o[k].u||1};return r};
+const mergeOwn=(a,b,w)=>{a=owns(a);b=owns(b);const r={};for(const k of OWN)for(const e of [a[k],b[k]])if(e&&e.u>w&&(!r[k]||later(e,r[k],'u')))r[k]=e;return r};
 function mergeHead(a,b){const w=Math.max(a.w||0,b.w||0),m=new Map(),st=(a.su||0)===(b.su||0)?((a.start??999)<=(b.start??999)?a:b):(a.su||0)>(b.su||0)?a:b;
-  for(const x of [...(a.buys||[]),...(b.buys||[])]){if((x.a||1)<=w)continue;const h=m.get(x.id);if(!h||(x.a||1)>h.a||((x.a||1)===h.a&&x.on<h.on))m.set(x.id,{id:x.id,on:x.on,a:x.a||1})}
-  const ok=(st.su||0)>w||(!st.su&&!w);return{start:ok?st.start??null:null,su:ok?st.su||0:0,buys:[...m.values()].sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),cats:mergeItems(a.cats,b.cats,w),subs:mergeItems(a.subs,b.subs,w),rem:mergeRems(a.rem,b.rem,w),bell:mergeBell(a.bell,b.bell),w}}
-const head=o=>({start:o.start??null,su:o.su||0,buys:(o.buys||[]).map(b=>({id:b.id,on:b.on,a:b.a||1})).sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),cats:items(o.cats),subs:items(o.subs),rem:rems(o.rem),bell:bellOf(o.bell),w:o.w||0});
+  for(const x of [...(a.buys||[]),...(b.buys||[])]){if((x.a||1)<=w)continue;const h=m.get(x.id);if(!h||(x.a||1)>h.a||((x.a||1)===h.a&&x.on<h.on))m.set(x.id,buyOf(x))}
+  const ok=(st.su||0)>w||(!st.su&&!w);return{start:ok?st.start??null:null,su:ok?st.su||0:0,buys:[...m.values()].sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),cats:mergeItems(a.cats,b.cats,w),subs:mergeItems(a.subs,b.subs,w),rem:mergeRems(a.rem,b.rem,w),wish:mergeWish(a.wish,b.wish,w),own:mergeOwn(a.own,b.own,w),bell:mergeBell(a.bell,b.bell),w}}
+const head=o=>({start:o.start??null,su:o.su||0,buys:(o.buys||[]).map(buyOf).sort((x,y)=>x.on-y.on||(x.id<y.id?-1:1)),cats:items(o.cats),subs:items(o.subs),rem:rems(o.rem),wish:wishes(o.wish),own:owns(o.own),bell:bellOf(o.bell),w:o.w||0});
 const get=k=>{try{return localStorage.getItem(k)}catch(e){return mem[k]||null}};
 const put=(k,v)=>{try{localStorage.setItem(k,v);return true}catch(e){mem[k]=v;return false}};
 const del=k=>{try{localStorage.removeItem(k)}catch(e){}delete mem[k]};
@@ -52,7 +62,10 @@ const okRound=v=>/^[\w-]{1,48}$/.test(v);
 const cleanItems=(a,cat)=>(Array.isArray(a)?a:[]).filter(q=>q&&okId(q.id)&&String(q.t||'').trim()).slice(0,400).map((q,i)=>({id:q.id,t:String(q.t).trim().slice(0,60),k:cat?(COLORS[q.k]?+q.k:0):(SUBTYPES[q.k]?q.k:'course'),h:!!q.h,c:okId(q.c)?q.c:'',x:!!q.x,u:+q.u||1,o:+q.o||i+1}));
 const okDate=v=>typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&!isNaN(Date.parse(v+'T00:00:00Z'));
 const mins=v=>v==null||v===''||!isFinite(+v)?null:Math.max(0,Math.min(1439,Math.round(+v)));
-const cleanRem=a=>(Array.isArray(a)?a:[]).filter(q=>q&&okId(q.id)&&(q.x||(okDate(q.d)&&String(q.t||'').trim()))).slice(0,1500).map((q,i)=>q.x?{id:q.id,x:true,u:+q.u||1,o:+q.o||i+1}:{id:q.id,t:String(q.t).trim().slice(0,140),k:REMTYPES[q.k]?q.k:'todo',d:q.d,s:mins(q.s),e:mins(q.e),l:String(q.l||'').slice(0,300),n:String(q.n||'').slice(0,2000),p:okId(q.p)?q.p:'',a:(Array.isArray(q.a)?q.a:[]).filter(k=>ALERTS[k]),h:Math.max(0,Math.min(60000,Math.round(+q.h)||0)),r:REPEATS[q.r]?q.r:'',rm:Math.max(0,Math.min(31,+q.rm||0)),dn:+q.dn||0,x:false,u:+q.u||1,o:+q.o||i+1});
+const cleanY=q=>{const y=(Array.isArray(q.y)?q.y:[]).filter(n=>Number.isInteger(n)&&n>0&&n<366).slice(0,400);return y.length?{y}:{}};
+const cleanWish=a=>(Array.isArray(a)?a:[]).filter(q=>q&&okId(q.id)&&String(q.t||'').trim()).slice(0,300).map((q,i)=>({id:q.id,t:String(q.t).trim().slice(0,80),g:Math.max(1,Math.min(99999,Math.round(+q.g)||1)),x:!!q.x,u:+q.u||1,o:+q.o||i+1}));
+const cleanOwn=o=>{const r={};for(const k of OWN){const e=o?.[k];if(e&&typeof e==='object')r[k]={v:String(e.v||'').slice(0,k==='vow'?1000:40),b:Math.max(0,+e.b||0),at:+e.at||1,u:+e.u||1}}return r};
+const cleanRem=a=>(Array.isArray(a)?a:[]).filter(q=>q&&okId(q.id)&&(q.x||(okDate(q.d)&&String(q.t||'').trim()))).slice(0,1500).map((q,i)=>q.x?{id:q.id,x:true,...cleanY(q),u:+q.u||1,o:+q.o||i+1}:{id:q.id,...cleanY(q),t:String(q.t).trim().slice(0,140),k:REMTYPES[q.k]?q.k:'todo',d:q.d,s:mins(q.s),e:mins(q.e),l:String(q.l||'').slice(0,300),n:String(q.n||'').slice(0,2000),p:okId(q.p)?q.p:'',a:(Array.isArray(q.a)?q.a:[]).filter(k=>ALERTS[k]),h:Math.max(0,Math.min(60000,Math.round(+q.h)||0)),r:REPEATS[q.r]?q.r:'',rm:Math.max(0,Math.min(31,+q.rm||0)),dn:+q.dn||0,x:false,u:+q.u||1,o:+q.o||i+1});
 const cleanBell=b=>b&&typeof b.r==='string'&&/^[\w-]{20,64}$/.test(b.r)?{s:/^https:\/\/[\w.-]+(:\d+)?$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(b.s||'')?b.s:'',r:b.r,m:mins(b.m)??540,u:+b.u||1}:null;
 const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
   b.start=Number.isInteger(o.start)?Math.max(0,Math.min(364,o.start)):null;b.set={...b.set,...(o.set||{})};b.sim=Number.isInteger(o.sim)?o.sim:undefined;
@@ -62,7 +75,7 @@ const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
       z:Object.fromEntries(Object.entries(d.z||{}).filter(([n,v])=>okId(n)&&v&&typeof v==='object').map(([n,v])=>[n,{k:String(v.k||'').slice(0,80),m:Math.max(0,Math.min(600,Math.round(+v.m)||0)),x:!!v.x,u:+v.u||1}])),
       w:Object.fromEntries(Object.entries(d.w||{}).filter(([n,v])=>okRound(n)&&v&&mins(v.s)!=null&&+v.e>+v.s).map(([n,v])=>[n,{s:mins(v.s),e:Math.min(1440,Math.round(+v.e)),x:String(v.x||'').slice(0,300),c:okId(v.c)?v.c:'study',p:okId(v.p)?v.p:'',k:okId(v.k)?v.k:'',g:!!v.g,r:!!v.r,u:+v.u||1}]))}}
   b.su=+o.su||(b.start==null?0:1);b.w=+o.w||0;b.last=+o.last||0;b.lastP=+o.lastP||0;b.lastU=+o.lastU||0;b.lastN=+o.lastN||0;b.lastR=+o.lastR||0;b.pics=Object.fromEntries(Object.entries(o.pics||{}).map(([k,v])=>[k,+v||0]));b.out={days:{...(o.out?.days||{})},head:!!o.out?.head,pics:{...(o.out?.pics||{})}};
-  b.buys=(Array.isArray(o.buys)?o.buys:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,on:+x.on||0,a:+x.a||1}));b.cats=cleanItems(o.cats,true);b.subs=cleanItems(o.subs,false);b.rem=cleanRem(o.rem);b.bell=cleanBell(o.bell);return b};
+  b.buys=(Array.isArray(o.buys)?o.buys:[]).filter(x=>x&&typeof x.id==='string').map(x=>buyOf({id:x.id.slice(0,80),on:+x.on||0,a:+x.a||1,...(x.g!=null&&isFinite(+x.g)?{g:Math.max(0,Math.round(+x.g))}:{}),x:x.x}));b.cats=cleanItems(o.cats,true);b.subs=cleanItems(o.subs,false);b.rem=cleanRem(o.rem);b.wish=cleanWish(o.wish);b.own=cleanOwn(o.own);b.bell=cleanBell(o.bell);return b};
 const uid=()=>Math.random().toString(36).slice(2,9);
 /* Which year is open: practice, an account's copy on this device, or the plain one */
 let acct=null;try{acct=JSON.parse(get(KEY+'-account'))}catch(e){}
@@ -87,15 +100,17 @@ function absorb(days,hd,from){if(practice)return false;stamp();let ch=false;if(h
   for(const k in days){const m=mergeDay(S.days[k],days[k],S.w),ms=str(m);if(ms!==str(S.days[k])){S.days[k]=m;ch=true}seen[k]=ms;if(from==='cloud'){if(ms===str(days[k]))delete S.out.days[k];else S.out.days[k]=1}}
   if(ch||from)persist();if(ch)window.dispatchEvent(new CustomEvent('moa-remote'));return ch}
 /* A wipe has to be later than every change it removes, also those from a device whose clock runs ahead */
-const newest=()=>{let m=Math.max(Date.now(),S.w+1,S.su||0);S.buys.forEach(b=>m=Math.max(m,b.a||0));[...S.cats,...S.subs,...S.rem].forEach(q=>m=Math.max(m,q.u||0));for(const k in S.days){const d=S.days[k];m=Math.max(m,d.fu||0,d.ju||0,d.mu||0,...d.t.map(t=>t.u||0),...Object.values(d.q||{}).map(e=>e.u||0),...Object.values(d.z||{}).map(e=>e.u||0),...Object.values(d.w||{}).map(e=>e.u||0),...Object.values(d.del||{}))}return m};
+const newest=()=>{let m=Math.max(Date.now(),S.w+1,S.su||0);S.buys.forEach(b=>m=Math.max(m,b.a||0));[...S.cats,...S.subs,...S.rem,...S.wish,...Object.values(S.own)].forEach(q=>m=Math.max(m,q.u||0));for(const k in S.days){const d=S.days[k];m=Math.max(m,d.fu||0,d.ju||0,d.mu||0,...d.t.map(t=>t.u||0),...Object.values(d.q||{}).map(e=>e.u||0),...Object.values(d.z||{}).map(e=>e.u||0),...Object.values(d.w||{}).map(e=>e.u||0),...Object.values(d.del||{}))}return m};
 practice=get(KEY+'-mode')==='practice';load();
 const today=()=>practice?Math.min(364,S.sim||0):realToday();
 const day=i=>S.days[iso(i)]||EMPTY();
 const edit=i=>S.days[iso(i)]||(S.days[iso(i)]={...EMPTY()});
 const pct=i=>{const t=day(i).t;return t.length?t.filter(x=>x.d).length/t.length*100:0};
 /* Compare whole numbers, so 3 of 4 is exactly 75% and never 74.999 */
-const tier=(done,all)=>{if(!all)return TIERS[0];const v=done*100;return v>=100*all?TIERS[4]:v>=75*all?TIERS[3]:v>=50*all?TIERS[2]:v>=30*all?TIERS[1]:TIERS[0]};
-const tierOf=i=>{const t=day(i).t;return tier(t.filter(x=>x.d).length,t.length)};
+/* A perfect day needs a list of at least three tasks. This rule started on January 2. */
+const isShort=(all,i)=>i>0&&all>0&&all<FULL;
+const tier=(done,all,i=0)=>{if(!all)return TIERS[0];const v=done*100;return v>=100*all?TIERS[isShort(all,i)?3:4]:v>=75*all?TIERS[3]:v>=50*all?TIERS[2]:v>=30*all?TIERS[1]:TIERS[0]};
+const tierOf=i=>{const t=day(i).t;return tier(t.filter(x=>x.d).length,t.length,i)};
 const startDay=()=>S.start==null?Math.max(0,Math.min(364,firstUse())):S.start;
 const firstUse=()=>{const k=Object.keys(S.days).filter(k=>S.days[k].t.length).sort()[0];const t=Math.max(0,today());return k?Math.min(idx(k),t):t};
 const counts=i=>{const t=today();return i>=startDay()&&(i<t||(i===t&&day(i).f))};
@@ -129,42 +144,58 @@ function focusIn(log){if(practice)return[];const have=new Map(),fresh=[];let ch=
     h?.at.forEach(([k,id])=>{if(!keep.has(k+id))Object.assign(S.days[k].w[id],{r:true,u:e.u})});
     if(!h)fresh.push({id:e.id,g:!!e.g,x:e.x||'',k:P[0].k,s:P[0].s,e:P[P.length-1].e,end:e.seg[e.seg.length-1]})}
   if(ch){save();window.dispatchEvent(new CustomEvent('moa-remote'))}return fresh}
+/* Commitment: while one timer is chosen and not finished, rounds that are started in another one wait. They count once that one is free. */
+const timerOf=id=>id.startsWith('p6_')?'precinct60':id.startsWith('rr_')?'rodeorush':'uurwerk';
+const committed=()=>{const c=S.own.timer;return c?.v&&!won(c.v)?c.v:''};
+const waits=(i,id,v)=>{const c=committed();return!!c&&timerOf(id)!==c&&+new Date(YEAR,0,1+i,0,v.s)>S.own.timer.at};
 /* the rounds of a day, with the parts of one round together */
-function rounds(i){const m=new Map(),d=day(i);for(const [id,v] of Object.entries(d.w||{})){if(v.r)continue;const r=partOf(id),h=m.get(r)||{id:r,s:v.s,e:v.e,m:0,g:v.g,x:v.x,c:v.c,p:v.p,k:v.k};h.s=Math.min(h.s,v.s);h.e=Math.max(h.e,v.e);h.m+=v.e-v.s;m.set(r,h)}
+function rounds(i){const m=new Map(),d=day(i);for(const [id,v] of Object.entries(d.w||{})){if(v.r)continue;const r=partOf(id),h=m.get(r)||{id:r,s:v.s,e:v.e,m:0,g:v.g,x:v.x,c:v.c,p:v.p,k:v.k};h.s=Math.min(h.s,v.s);h.e=Math.max(h.e,v.e);h.m+=v.e-v.s;h.wait||=waits(i,id,v);m.set(r,h)}
   return[...m.values()].map(h=>{const t=h.k&&d.t.find(t=>t.id===h.k);return t?{...h,x:t.x,c:t.c,p:t.p||'',t}:{...h,k:''}}).sort((a,b)=>a.s-b.s)}
 function setRound(id,patch){let u=0;const L=[];for(const k in S.days)for(const n in S.days[k].w||{})if(partOf(n)===id){const v=S.days[k].w[n];L.push(v);u=Math.max(u,v.u)}if(!L.length||practice)return null;
   u=Math.max(Date.now(),u+1,S.w+1);L.forEach(v=>Object.assign(v,patch,{u}));save();return{...patch,u}}
 /* All hours of a timer: two gems for every hour, one time for each timer */
-const prizeOf=id=>Object.keys(PRIZES).find(k=>k.startsWith(id+'-'));
-const won=id=>S.buys.some(b=>b.id===prizeOf(id));
+const prizeOf=id=>PRIZES[id]?id:Object.keys(PRIZES).find(k=>k.startsWith(id+'-'));
+const won=id=>S.buys.some(b=>b.id===prizeOf(id)&&!b.x);
 function reward(id,at){if(practice||!prizeOf(id)||!(at>S.w)||won(id))return false;S.buys.push({id:prizeOf(id),on:Math.max(0,Math.min(364,today()))});save();return true}
 /* Hours: rounds of the focus timer, and ticked tasks with a start and an end, in a category that counts.
    Two blocks at the same time are counted once. When a task was planned and also focused on, the longer of the two counts. */
 function blocks(i,all){const d=day(i),out=[],on=[],spent={};
   const add=(s,e)=>{let m=0,a=s;for(const q of on){if(q[1]<=a||q[0]>=e)continue;m+=Math.max(0,q[0]-a);a=Math.max(a,q[1])}m+=Math.max(0,e-a);on.push([s,e]);on.sort((x,y)=>x[0]-y[0]);return m};
-  Object.entries(d.w||{}).filter(([,v])=>!v.r&&!v.g).map(([id,v])=>{const t=v.k&&d.t.find(t=>t.id===v.k);return{id:'f:'+id,x:t?t.x:v.x||'Focus',s:v.s,e:v.e,c:t?t.c:v.c,p:t?t.p||'':v.p,k:t?t.id:'',d:true,foc:true,o:0}}).filter(t=>cat(t.c).h).sort((a,b)=>a.s-b.s||(a.id<b.id?-1:1)).forEach(t=>{const m=add(t.s,t.e);if(t.k)spent[t.k]=(spent[t.k]||0)+m;out.push({t,m})});
+  Object.entries(d.w||{}).filter(([id,v])=>!v.r&&!v.g&&!waits(i,id,v)).map(([id,v])=>{const t=v.k&&d.t.find(t=>t.id===v.k);return{id:'f:'+id,x:t?t.x:v.x||'Focus',s:v.s,e:v.e,c:t?t.c:v.c,p:t?t.p||'':v.p,k:t?t.id:'',d:true,foc:true,o:0}}).filter(t=>cat(t.c).h).sort((a,b)=>a.s-b.s||(a.id<b.id?-1:1)).forEach(t=>{const m=add(t.s,t.e);if(t.k)spent[t.k]=(spent[t.k]||0)+m;out.push({t,m})});
   d.t.filter(t=>t.s!=null&&t.e>t.s&&(all||t.d)&&cat(t.c).h).sort((a,b)=>a.s-b.s||a.o-b.o).forEach(t=>{const m=add(t.s,t.e);out.push({t,m:Math.min(m,Math.max(0,t.e-t.s-(spent[t.id]||0)))})});
   return out.sort((a,b)=>a.t.s-b.t.s||a.t.o-b.t.o)}
 function calc(){
   const t=today();if(cache&&cacheT===t)return cache;
-  let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0;
-  const buys={};S.buys.forEach(b=>(buys[b.on]??=[]).push(b));
-  const pay=i=>(buys[i]||[]).forEach(b=>{if(PRIZES[b.id])gems+=PRIZES[b.id];else if(b.id.startsWith('town-')){if(town.length<TOWN.length){gems=Math.max(0,gems-TPRICE);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
+  let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0,foc=0,fg=0,due=0,spent=0;const rest=restDays(),dues={};S.rem.forEach(q=>q.y?.forEach(n=>dues[n-1]=(dues[n-1]||0)+1));
+  const buys={};S.buys.forEach(b=>b.x||(buys[b.on]??=[]).push(b));const cost=n=>{spent+=n;gems=Math.max(0,gems-n)};
+  const pay=i=>(buys[i]||[]).sort((a,b)=>!!PRIZES[b.id]-!!PRIZES[a.id]).forEach(b=>{if(PRIZES[b.id])gems+=PRIZES[b.id];else if(b.id.startsWith('town-')){if(town.length<TOWN.length){cost(b.g??30);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){cost(b.g??24);got.set(b.id,{on:i,how:'gems'})}else if(!byId[b.id])cost(b.g||0)});
   const answer=i=>{const m=day(i).m;if(!m)return;const g0=gems;gems=Math.max(0,gems+(m===2?HABIT:-HABIT));hab+=gems-g0};
   for(let i=0;i<=Math.min(364,t);i++){
     answer(i);
     /* The town: seven clean days in a row build one house. The gems grow with every week in a row, and start again after a slip. */
     {const m=day(i).m;if(m===2){if(++run7===7){const g=Math.min(TMAX,++wks*2);run7=0;gems+=g;tg+=g;if(town.length<TOWN.length)town.push({on:i,how:'week',g,back:slip});slip=false}}else if(m===1||i<t){run7=0;wks=0;if(m===1)slip=true}}
-    for(const b of blocks(i))min+=b.m;while(rare.size<RARE.length&&min>=RARE[rare.size].h*60)rare.set(RARE[rare.size].id,{on:i});
-    if(counts(i)){const r=tierOf(i),g0=gems;index*=1+r.boost/100;gems=Math.max(0,gems+r.gems);
-      if(r.k===4){got.set(byDay[i].id,{on:i,how:'day'});streak++;best=Math.max(best,streak)}else streak=0;
-      log.push({i,k:r.k,p:pct(i),index,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
+    for(const b of blocks(i)){min+=b.m;if(b.t.foc)foc+=b.m}{const g=(foc/60|0)*HOURG-fg;fg+=g;gems+=g;const n=Math.min(3,dues[i]||0)*DUEG;due+=n;gems+=n}while(rare.size<RARE.length&&min>=RARE[rare.size].h*60)rare.set(RARE[rare.size].id,{on:i});
+    if(counts(i)){const r=tierOf(i),g0=gems,off=rest.has(i);index*=1+(off?Math.max(0,r.boost):r.boost)/100;gems=Math.max(0,gems+(off?Math.max(0,r.gems):r.gems));
+      if(r.k===4){got.set(byDay[i].id,{on:i,how:'day'});streak++;best=Math.max(best,streak)}else if(!off)streak=0;
+      log.push({i,k:r.k,off,p:pct(i),index,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
     pay(i)}
   if(t>364)for(const k in buys)if(+k>364)pay(+k);
-  cacheT=t;return cache={index,gems,got,log,streak,best,hab,min,rare,town,run7,wks,tg}}
-const buy=id=>{const c=byId[id],r=calc();if(!c||r.got.has(id)||r.gems<PRICE||!missed(c))return false;S.buys.push({id,on:Math.max(0,today())});save();return true};
-const canBuild=()=>{const r=calc();return today()>=DEC&&r.town.length<TOWN.length&&r.gems>=TPRICE};
-const build=()=>{if(!canBuild())return false;const n=S.buys.filter(b=>b.id.startsWith('town-')).length;S.buys.push({id:'town-'+(n+1),on:Math.max(0,today())});save();return true};
+  cacheT=t;return cache={index,gems,got,log,streak,best,hab,min,rare,town,run7,wks,tg,rest,fg,due,spent}}
+/* Every purchase keeps its price, so a later change of prices never touches it */
+const pay1=(id,g)=>{const o=S.buys.find(b=>b.id===id),n={id,on:Math.max(0,Math.min(364,today())),a:Math.max(Date.now(),(o?.a||0)+1,S.w+1),g};if(o)S.buys.splice(S.buys.indexOf(o),1,n);else S.buys.push(n);save()};
+const has=id=>S.buys.some(b=>b.id===id&&!b.x);
+const spend=(id,g)=>{if(today()<0||has(id)||calc().gems<g)return false;pay1(id,g);return true};
+const refund=id=>{const b=S.buys.find(b=>b.id===id&&!b.x);if(!b)return;const a=Math.max(Date.now(),b.a+1);for(const k in b)delete b[k];Object.assign(b,{id,on:Math.max(0,today()),a,x:1});save()};
+/* A day off: nothing is lost on that day and the row goes on. Two in a month, for today or one of the last three days. */
+const restDays=()=>new Set(S.buys.filter(b=>!b.x&&/^rest-\d+$/.test(b.id)).map(b=>+b.id.slice(5)));
+const monthAt=i=>MST.findLastIndex(m=>m<=i),restLeft=i=>2-[...restDays()].filter(d=>monthAt(d)===monthAt(i)).length;
+const canRest=i=>{const t=today();return i>=startDay()&&i<=t&&i>=t-3&&i<365&&!restDays().has(i)&&restLeft(i)>0&&(i===t&&!day(i).f||tierOf(i).k<2)};
+const setWish=(id,patch)=>{let q=S.wish.find(x=>x.id===id);if(!q){q={id:uid(),t:'',g:100,x:false,u:0,o:Date.now()};S.wish.push(q)}Object.assign(q,patch);q.u=Math.max(Date.now(),(q.u||0)+1,S.w+1);save();return q};
+const own=k=>S.own[k]||null;
+const setOwn=(k,v,b=0)=>{const n=Date.now();S.own[k]={v,b,at:n,u:Math.max(n,(S.own[k]?.u||0)+1,S.w+1)};save()};
+const buy=id=>{const c=byId[id],r=calc();if(!c||r.got.has(id)||r.gems<PRICE||!missed(c))return false;pay1(id,PRICE);return true};
+const canBuild=()=>{const r=calc();return today()>=0&&r.town.length<TOWN.length&&r.gems>=TPRICE};
+const build=()=>{if(!canBuild())return false;const n=S.buys.filter(b=>b.id.startsWith('town-')).length;pay1('town-'+(n+1),TPRICE);return true};
 const missed=c=>c.day<today()||(c.day===today()&&day(c.day).f&&tierOf(c.day).k<4);
 /* Photos that the user adds are kept in the browser's own database */
 const db=new Promise(r=>{try{const q=indexedDB.open('magic-of-america-photos',1);q.onupgradeneeded=()=>q.result.createObjectStore('p');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}});
@@ -190,18 +221,18 @@ window.Store={mergeDay,mergeHead,head,str,absorb,persist,used,get acct(){return 
  begin(){if(S.start==null){S.start=startDay();S.su=S.w+1}},
  /* Move the plain year of this device into the open account */
  async adopt(){const g=read(KEY),w=S.w,up=v=>Math.max(v||1,w+1),days={};for(const k in g.days){const d=g.days[k];days[k]={...d,t:d.t.map(t=>({...t,u:up(t.u)})),fu:d.fu?up(d.fu):0,ju:d.ju?up(d.ju):0,mu:d.mu?up(d.mu):0,del:{},q:mapOf(d.q,e=>({...e,u:up(e.u)})),z:mapOf(d.z,e=>({...e,u:up(e.u)})),w:mapOf(d.w,e=>({...e,u:up(e.u)}))}}
-  const hd={start:g.start,su:g.start==null?0:up(g.su),buys:g.buys.map(b=>({...b,a:up(b.a)})),cats:g.cats.map(q=>({...q,u:up(q.u)})),subs:g.subs.map(q=>({...q,u:up(q.u)})),rem:g.rem.map(q=>({...q,u:up(q.u)})),bell:g.bell,w};absorb(days,hd,'guest');for(const k in days)S.out.days[k]=1;S.out.head=true;
+  const hd={start:g.start,su:g.start==null?0:up(g.su),buys:g.buys.map(b=>({...b,a:up(b.a)})),cats:g.cats.map(q=>({...q,u:up(q.u)})),subs:g.subs.map(q=>({...q,u:up(q.u)})),rem:g.rem.map(q=>({...q,u:up(q.u)})),wish:g.wish.map(q=>({...q,u:up(q.u)})),own:mapOf(g.own,e=>({...e,u:up(e.u)})),bell:g.bell,w};absorb(days,hd,'guest');for(const k in days)S.out.days[k]=1;S.out.head=true;
   const all=await raw.all();for(const k in all)if(!k.includes('/')){if(!S.pics[k])await photo.set(k,all[k]);await raw.set(k,null)}del(KEY);persist();window.dispatchEvent(new CustomEvent('moa-save'))},
  /* Remove an account's copy from this device */
  async forget(uid){del(KEY+'-u-'+uid);const all=await raw.all();for(const k in all)if(k.startsWith(uid+'/'))await raw.set(k,null)},
- PRICE,HABIT,prize:id=>PRIZES[prizeOf(id)]||0,won,focusIn,rounds,setRound,reward,TPRICE,TMAX,DEC,canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
+ PRICE,HABIT,prize:id=>PRIZES[prizeOf(id)]||0,won,focusIn,rounds,setRound,reward,PRIZES,TPRICE,TMAX,RPRICE,SPRICE,HOURG,DUEG,FULL,isShort,committed,has,spend,refund,restLeft,canRest,setWish,own,setOwn,wish:()=>S.wish.filter(q=>!q.x),canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
  get S(){return S},get practice(){return practice},
  setPractice(on){practice=on;queueMicrotask(()=>window.dispatchEvent(new CustomEvent('moa-mode')));const c0=S.cats,s0=S.subs;on?put(KEY+'-mode','practice'):del(KEY+'-mode');load();cache=null;if(on&&S.sim==null){S.sim=0;S.start=0;S.cats=structuredClone(c0);S.subs=structuredClone(s0);save()}},
  endPractice(){del(KEYP);this.setPractice(false)},
  skip(n){S.sim=Math.max(0,Math.min(364,(S.sim||0)+n));save()},
  replace(o){const n=clean(o),old=S,w=newest(),v=w+1;if(practice){S=n;S.sim??=0;persist();return}
   for(const k in n.days){const d=n.days[k];d.t.forEach(t=>t.u=v);d.del={};d.fu=d.f?v:0;d.ju=d.j?v:0;d.mu=d.m?v:0;for(const e of [...Object.values(d.q),...Object.values(d.z),...Object.values(d.w)])e.u=v}
-  old.buys.filter(b=>PRIZES[b.id]&&!n.buys.some(x=>x.id===b.id)).forEach(b=>n.buys.push({...b}));n.buys.forEach(b=>b.a=v);[...n.cats,...n.subs,...n.rem].forEach(q=>q.u=v);this._swap(n,old,w,v)},
+  old.buys.filter(b=>PRIZES[b.id]&&!n.buys.some(x=>x.id===b.id)).forEach(b=>n.buys.push({...b}));n.buys.forEach(b=>b.a=v);[...n.cats,...n.subs,...n.rem,...n.wish,...Object.values(n.own)].forEach(q=>q.u=v);this._swap(n,old,w,v)},
  wipe(){if(practice){S=blank();S.sim=0;S.start=0;persist();return}const w=newest();this._swap({...blank(),set:S.set},S,w,w+1)},
  _swap(n,old,w,v){n.bell=mergeBell(n.bell,old.bell);n.w=w;n.su=n.start==null?0:v;n.last=old.last;n.lastP=old.lastP;n.lastU=old.lastU;n.lastN=old.lastN;n.lastR=old.lastR;n.pics=old.pics;n.out={days:{},head:true,pics:old.out.pics};for(const k of [...Object.keys(old.days),...Object.keys(n.days)])n.out.days[k]=1;S=n;remember();persist();window.dispatchEvent(new CustomEvent('moa-save'))}};
 /* The same site open in another tab */
