@@ -155,6 +155,12 @@ function setRound(id,patch){let u=0;const L=[];for(const k in S.days)for(const n
   u=Math.max(Date.now(),u+1,S.w+1);L.forEach(v=>Object.assign(v,patch,{u}));save();return{...patch,u}}
 /* All hours of a timer: two gems for every hour, one time for each timer */
 const prizeOf=id=>PRIZES[id]?id:Object.keys(PRIZES).find(k=>k.startsWith(id+'-'));
+/* National strength: 0 is the hard start, 100 is the goal, among the best figures of the real country. A full day brings one whole step,
+   other days a part of it (w in TIERS). The step is set so that a consistent year, 90% of all possible steps, ends at 100.
+   Someone who starts later has fewer days, so their steps are larger. A perfect year ends at 111: new records. */
+const CONSIST=.9;
+const daysLeft0=()=>Math.max(30,365-startDay()),STEP=()=>100/(CONSIST*daysLeft0());
+const pts=(k,off)=>STEP()*(off?Math.max(0,TIERS[k].w):TIERS[k].w);
 const won=id=>S.buys.some(b=>b.id===prizeOf(id)&&!b.x);
 function reward(id,at){if(practice||!prizeOf(id)||!(at>S.w)||won(id))return false;S.buys.push({id:prizeOf(id),on:Math.max(0,Math.min(364,today()))});save();return true}
 /* Hours: rounds of the focus timer, and ticked tasks with a start and an end, in a category that counts.
@@ -166,7 +172,7 @@ function blocks(i,all){const d=day(i),out=[],on=[],spent={};
   return out.sort((a,b)=>a.t.s-b.t.s||a.t.o-b.t.o)}
 function calc(){
   const t=today();if(cache&&cacheT===t)return cache;
-  let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0,foc=0,fg=0,due=0,spent=0;const rest=restDays(),dues={};S.rem.forEach(q=>q.y?.forEach(n=>dues[n-1]=(dues[n-1]||0)+1));
+  let index=0,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0,foc=0,fg=0,due=0,spent=0;const rest=restDays(),dues={};S.rem.forEach(q=>q.y?.forEach(n=>dues[n-1]=(dues[n-1]||0)+1));
   const buys={};S.buys.forEach(b=>b.x||(buys[b.on]??=[]).push(b));const cost=n=>{spent+=n;gems=Math.max(0,gems-n)};
   const pay=i=>(buys[i]||[]).sort((a,b)=>!!PRIZES[b.id]-!!PRIZES[a.id]).forEach(b=>{if(PRIZES[b.id])gems+=PRIZES[b.id];else if(b.id.startsWith('town-')){if(town.length<TOWN.length){cost(b.g??30);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){cost(b.g??24);got.set(b.id,{on:i,how:'gems'})}else if(!byId[b.id])cost(b.g||0)});
   const answer=i=>{const m=day(i).m;if(!m)return;const g0=gems;gems=Math.max(0,gems+(m===2?HABIT:-HABIT));hab+=gems-g0};
@@ -175,9 +181,9 @@ function calc(){
     /* The town: seven clean days in a row build one house. The gems grow with every week in a row, and start again after a slip. */
     {const m=day(i).m;if(m===2){if(++run7===7){const g=Math.min(TMAX,++wks*2);run7=0;gems+=g;tg+=g;if(town.length<TOWN.length)town.push({on:i,how:'week',g,back:slip});slip=false}}else if(m===1||i<t){run7=0;wks=0;if(m===1)slip=true}}
     for(const b of blocks(i)){min+=b.m;if(b.t.foc)foc+=b.m}{const g=(foc/60|0)*HOURG-fg;fg+=g;gems+=g;const n=Math.min(3,dues[i]||0)*DUEG;due+=n;gems+=n}while(rare.size<RARE.length&&min>=RARE[rare.size].h*60)rare.set(RARE[rare.size].id,{on:i});
-    if(counts(i)){const r=tierOf(i),g0=gems,off=rest.has(i);index*=1+(off?Math.max(0,r.boost):r.boost)/100;gems=Math.max(0,gems+(off?Math.max(0,r.gems):r.gems));
+    if(counts(i)){const r=tierOf(i),g0=gems,off=rest.has(i),x0=index;index=Math.max(0,index+pts(r.k,off));gems=Math.max(0,gems+(off?Math.max(0,r.gems):r.gems));
       if(r.k===4){got.set(byDay[i].id,{on:i,how:'day'});streak++;best=Math.max(best,streak)}else if(!off)streak=0;
-      log.push({i,k:r.k,off,p:pct(i),index,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
+      log.push({i,k:r.k,off,p:pct(i),index,di:index-x0,gems,dg:gems-g0,n:day(i).t.length,done:day(i).t.filter(x=>x.d).length})}
     pay(i)}
   if(t>364)for(const k in buys)if(+k>364)pay(+k);
   cacheT=t;return cache={index,gems,got,log,streak,best,hab,min,rare,town,run7,wks,tg,rest,fg,due,spent}}
@@ -225,7 +231,7 @@ window.Store={mergeDay,mergeHead,head,str,absorb,persist,used,get acct(){return 
   const all=await raw.all();for(const k in all)if(!k.includes('/')){if(!S.pics[k])await photo.set(k,all[k]);await raw.set(k,null)}del(KEY);persist();window.dispatchEvent(new CustomEvent('moa-save'))},
  /* Remove an account's copy from this device */
  async forget(uid){del(KEY+'-u-'+uid);const all=await raw.all();for(const k in all)if(k.startsWith(uid+'/'))await raw.set(k,null)},
- PRICE,HABIT,prize:id=>PRIZES[prizeOf(id)]||0,won,focusIn,rounds,setRound,reward,PRIZES,TPRICE,TMAX,RPRICE,SPRICE,HOURG,DUEG,FULL,isShort,committed,has,spend,refund,restLeft,canRest,setWish,own,setOwn,wish:()=>S.wish.filter(q=>!q.x),canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
+ PRICE,HABIT,prize:id=>PRIZES[prizeOf(id)]||0,won,focusIn,rounds,setRound,reward,PRIZES,STEP,pts,startDay,TPRICE,TMAX,RPRICE,SPRICE,HOURG,DUEG,FULL,isShort,committed,has,spend,refund,restLeft,canRest,setWish,own,setOwn,wish:()=>S.wish.filter(q=>!q.x),canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
  get S(){return S},get practice(){return practice},
  setPractice(on){practice=on;queueMicrotask(()=>window.dispatchEvent(new CustomEvent('moa-mode')));const c0=S.cats,s0=S.subs;on?put(KEY+'-mode','practice'):del(KEY+'-mode');load();cache=null;if(on&&S.sim==null){S.sim=0;S.start=0;S.cats=structuredClone(c0);S.subs=structuredClone(s0);save()}},
  endPractice(){del(KEYP);this.setPractice(false)},

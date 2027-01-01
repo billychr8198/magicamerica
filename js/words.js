@@ -20,21 +20,25 @@ window.ALERTS={'1w':['1 week before',0,7],'3d':['3 days before',0,3],'1d':['1 da
 window.REPEATS={week:'Every week',week2:'Every 2 weeks',month:'Every month'};
 window.SUBTYPES={course:['Course','Courses'],project:['Project','Projects'],assignment:['Assignment','Assignments']};
 window.TIERS=[
- {k:0,min:0,max:30,boost:-.30,gems:-3,t:'Below 30%'},
- {k:1,min:30,max:50,boost:-.15,gems:0,t:'30 to 49%'},
- {k:2,min:50,max:75,boost:.15,gems:10,t:'50 to 74%'},
- {k:3,min:75,max:100,boost:.30,gems:20,t:'75 to 99%'},
- {k:4,min:100,max:101,boost:.60,gems:30,t:'100%'}];
-/* Starting figures are rounded real values from 2024 and 2025. After that the game takes over. */
+ {k:0,min:0,max:30,w:-.5,gems:-3,t:'Below 30%'},
+ {k:1,min:30,max:50,w:0,gems:0,t:'30 to 49%'},
+ {k:2,min:50,max:75,w:1/3,gems:10,t:'50 to 74%'},
+ {k:3,min:75,max:100,w:2/3,gems:20,t:'75 to 99%'},
+ {k:4,min:100,max:101,w:1,gems:30,t:'100%'}];
+/* a: the hard start, b: the goal, both real, with their years. They move from a to b with your national strength.
+   Most grow by a steady rate, as an economy does. Those with lin:1 rise in equal steps. down:1 means that lower is better. */
 window.INDICATORS=[
- {t:'Gross domestic product',v:30.5,pre:'$',u:' trillion',d:2},
- {t:'Median household income',v:83700,pre:'$',u:'',d:0},
- {t:'Exports in a year',v:3.2,pre:'$',u:' trillion',d:2},
- {t:'National park visits in a year',v:332,pre:'',u:' million',d:0},
- {t:'Patents granted in a year',v:324000,pre:'',u:'',d:0},
- {t:'Small businesses',v:34.8,pre:'',u:' million',d:1},
- {t:'New homes completed in a year',v:1.6,pre:'',u:' million',d:2},
- {t:'Orbital launches in a year',v:145,pre:'',u:'',d:0}];
+ {t:'Economic output in a year',n:'GDP in 2017 prices',a:.877,ay:1933,b:23.85,by:2025,pre:'$',u:' trillion',d:2,src:'BEA'},
+ {t:'Unemployment',a:24.9,ay:1933,b:3.4,by:2023,pre:'',u:'%',d:1,down:1,src:'BLS'},
+ {t:'People in poverty',a:22.4,ay:1959,b:10.5,by:2019,pre:'',u:'%',d:1,down:1,src:'Census Bureau'},
+ {t:'Life expectancy',a:63.3,ay:1933,b:79,by:2024,pre:'',u:' years',d:1,lin:1,src:'CDC'},
+ {t:'Families who own their home',a:43.6,ay:1940,b:69.2,by:2004,pre:'',u:'%',d:1,lin:1,src:'Census Bureau'},
+ {t:'Adults who finished high school',a:24.5,ay:1940,b:91.1,by:2021,pre:'',u:'%',d:1,lin:1,src:'NCES'},
+ {t:'Inventions patented in a year',a:48774,ay:1933,b:354430,by:2019,pre:'',u:'',d:0,src:'USPTO'},
+ {t:'National park visits in a year',a:3.256,ay:1933,b:331.9,by:2024,pre:'',u:' million',d:1,src:'National Park Service'}];
+window.indicator=(x,s)=>x.lin?x.a+(x.b-x.a)*s/100:x.a*Math.pow(x.b/x.a,s/100);
+/* Names for the stages of national strength */
+window.STAGES=[[0,'Hard times','Work is scarce and the country waits for you.'],[20,'Recovery','Factories open again. People are going back to work.'],[40,'Growth','New homes, new schools, new ideas.'],[60,'Boom','The country has not been this busy in a generation.'],[80,'Golden age','Almost everything is close to its best.'],[100,'New records','Past every goal. The country sets records of its own.']];
 window.HOLIDAYS={'01-01':"New Year's Day",'01-18':'Martin Luther King Jr. Day','02-15':"Presidents' Day",'05-31':'Memorial Day','06-19':'Juneteenth','07-04':'Independence Day','09-06':'Labor Day','10-11':"Columbus Day and Indigenous Peoples' Day",'11-11':'Veterans Day','11-25':'Thanksgiving','12-25':'Christmas Day'};
 /* One line for each day, used in turn */
 window.LINES=[
@@ -95,7 +99,8 @@ window.FAQ=[
  ['How does a day off work?','It costs 150 gems. On that day you lose nothing, and your row of full days goes on. Anything you finish still pays. You can use it for today or for one of the last three days, twice in a month.'],
  ['Why are the other timers locked?','You chose one timer, and the others wait until it is finished. You can still change your mind until your first full hour is done. Rounds from a locked timer are kept, and they count when that timer is free.'],
  ['Can my gems go below zero?','No. If a bad day costs more than you have, you stop at zero.'],
- ['How do the indicators grow?','Each day changes all eight by the same percentage, and each change builds on the last one, like compound interest. A perfect year multiplies them by almost nine. The starting figures are real, and everything after that is a game.'],
+ ['How do the indicators grow?','The country starts in hard times, with real figures from the Great Depression and the years after it. A full day moves it one step toward figures that are among the best the real United States has had. 75% of a list is two thirds of a step, half a list is one third, and less than 30% takes half a step back. If you earn nine of every ten steps in your year, all eight indicators reach their goal on December 31. A perfect year goes further and sets new records.'],
+ ['Why do some indicators go down?','Because lower is better for them. Unemployment and poverty start high and fall as you get stronger.'],
  ['Can I start later in the year?','Yes. Set your first day in Settings. Days before it do not count against you, and their cards can be opened with gems.'],
  ['Can I correct a past day?','Yes. Open the day from the flag or the calendar and change its list. Gems, indicators and cards are worked out again from your lists.'],
  ['How do I earn a rare card?','Give a task a start and an end, choose a category that counts as study or work, and tick it when it is done. Its time is added to your hours, and every 50 hours turn over one rare card. There are 30, and the last one is at 1,500 hours. Gems cannot open them.'],

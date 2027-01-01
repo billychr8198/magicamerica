@@ -12,7 +12,7 @@
 <link rel="icon" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <link rel="preload" href="assets/fonts/alfa-slab-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=15">
+<link rel="stylesheet" href="css/style.css?v=16">
 </head>
 <body>
 <a class="skip" href="#view">Skip to the page</a>
@@ -21,8 +21,8 @@
     <svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#B31942" d="M20 1l5.6 12.3L39 14.9l-9.9 9.2 2.6 13.2L20 30.8 8.3 37.3l2.6-13.2L1 14.9l13.4-1.6z"/><path fill="#fff" d="M20 9l3.3 7.2 7.9.9-5.8 5.4 1.5 7.8-6.9-3.9-6.9 3.9 1.5-7.8-5.8-5.4 7.9-.9z"/></svg>
     <span>The Magic of America</span>
   </a>
-  <nav class="tabs" aria-label="Pages">
-    <a href="#today">Today</a><a href="#calendar">Calendar</a><a href="#timer">Timer</a><a href="#collection">Collection</a><a href="#rare">Rare</a><a href="#map">Map</a><a href="#hours">Hours</a><a href="#calm">Meditation and Journaling</a><a href="#progress">Progress</a><a href="#keep-going">Keep going</a><a href="#private">Private</a>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#today"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7 2v2H4v17h16V4h-3V2h-2v2H9V2zM6 9h12v10H6zm2.500 4.800l1.200-1.200 1.800 1.800 3.600-3.600 1.200 1.200-4.800 4.800z"/></svg><span>Planner</span></a><a href="#timer"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M9 1h6v2H9zM11 5.100a8.500 8.500 0 1 0 2 0V3h-2zM12 7a6.500 6.500 0 1 1 0 13 6.500 6.500 0 0 1 0-13zm-1 2v5.400l3.700 2.200 1-1.700-2.700-1.600V9z"/></svg><span>Focus</span></a><a href="#collection"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M7.500 3.500L17 2l2.800 15.500-9.500 1.700zM5.800 5.800L8.200 21l6.300-1.100.3 1.600L6.600 23 3.700 6.200zM13 6l-1 2.600-2.700.5 2 1.900-.4 2.800 2.400-1.400 2.500 1.200-.6-2.700 1.900-2-2.800-.2z"/></svg><span>Collection</span></a><a href="#calm"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 6.500a5.500 5.500 0 0 1 5.500 5.500h-11A5.500 5.500 0 0 1 12 6.500zM11 1h2v3.500h-2zM3.700 5.100l1.400-1.400 2.500 2.500-1.400 1.400zM16.400 6.200l2.500-2.500 1.400 1.400-2.500 2.500zM1 14h22v2H1zM5 18h14v2H5z"/></svg><span>Mind</span></a><a href="#progress"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 20h18v2H3zM4 12h4v6H4zm6-5h4v11h-4zm6-5h4v16h-4z"/></svg><span>Progress</span></a>
   </nav>
   <div class="tools">
     <span class="clock" id="clock" hidden><a href="#timer"><b></b><span></span></a><button type="button" id="clockgo"></button></span>
@@ -31,6 +31,7 @@
     <button class="icon-btn account" id="account" type="button" aria-label="Your account" title="Your account" hidden></button>
     <button class="icon-btn" id="settings" type="button" aria-label="Settings" title="Settings"></button>
   </div>
+  <nav class="subs"></nav>
 </header>
 <div id="practice" class="practice" hidden></div>
 <main id="view" tabindex="-1"></main>
@@ -42,21 +43,21 @@
 <dialog id="dlg" class="dlg"></dialog>
 <div id="toasts" class="toasts" role="status" aria-live="polite"></div>
 <canvas id="sky" aria-hidden="true"></canvas>
-<script src="js/cards.js?v=15"></script>
-<script src="js/usmap.js?v=15"></script>
-<script src="js/pictures.js?v=15"></script>
-<script src="js/words.js?v=15"></script>
-<script src="js/rare.js?v=15"></script>
-<script src="js/town-cards.js?v=15"></script>
-<script src="js/calm.js?v=15"></script>
-<script src="js/store.js?v=15"></script>
-<script src="js/firebase-config.js?v=15"></script>
-<script src="js/sync.js?v=15"></script>
-<script src="js/focus.js?v=15"></script>
-<script src="js/art.js?v=15"></script>
-<script src="js/town.js?v=15"></script>
-<script src="js/bell.js?v=15"></script>
-<script src="js/opening.js?v=15"></script>
-<script src="js/app.js?v=15"></script>
+<script src="js/cards.js?v=16"></script>
+<script src="js/usmap.js?v=16"></script>
+<script src="js/pictures.js?v=16"></script>
+<script src="js/words.js?v=16"></script>
+<script src="js/rare.js?v=16"></script>
+<script src="js/town-cards.js?v=16"></script>
+<script src="js/calm.js?v=16"></script>
+<script src="js/store.js?v=16"></script>
+<script src="js/firebase-config.js?v=16"></script>
+<script src="js/sync.js?v=16"></script>
+<script src="js/focus.js?v=16"></script>
+<script src="js/art.js?v=16"></script>
+<script src="js/town.js?v=16"></script>
+<script src="js/bell.js?v=16"></script>
+<script src="js/opening.js?v=16"></script>
+<script src="js/app.js?v=16"></script>
 </body>
 </html>

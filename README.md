@@ -59,6 +59,12 @@ Categories, courses, projects and assignments are edited on the site: use the li
 
 The gem at the top opens the shop: rewards that the user writes, a day off, ten outfits for the eagle (`assets/outfits`, `OUTFITS` in `js/words.js`), a parade, town buildings and missed cards. What a day brings is in `TIERS` in `js/words.js`. The other amounts are at the top of `js/store.js`. Every purchase keeps its own price, so changing a price never touches what was bought before. A full day needs three tasks (`FULL`), from January 2.
 
+## National strength and the eight indicators
+
+`index` in `js/store.js` is the national strength. It starts at 0, and 100 is the goal. Each finished day moves it by a part of one step: 1 for a full list, 2/3, 1/3, 0 and -1/2 (`w` in `TIERS`). It never falls below 0. One step is 100 / (0.9 x days in the user's year), so a year with 90% of all possible steps ends at 100, and a perfect year at 111.
+
+Each indicator in `INDICATORS` has a real start `a` and a real goal `b`. At strength s it is a x (b/a)^(s/100), a steady rate of growth, or a + (b-a) x s/100 for those with `lin`. Sources: BEA, BLS, Census Bureau, CDC, NCES, USPTO and the National Park Service.
+
 ## The opening
 
 `js/opening.js` is the ceremony: curtain, parade, flag, promise, timer, countdown. It plays once for each year, and again from *Keep going*. The promise is sealed until December 31.
