@@ -33,7 +33,7 @@ async function sdk(){if(F)return F;if(!ready)throw{code:'auth/invalid-api-key'};
   const app=m.initializeApp(cfg,'magic-of-america');auth=m.getAuth(app);fs=m.getFirestore(app);auth.useDeviceLanguage();
   F=m;m.onAuthStateChanged(auth,changed);await auth.authStateReady();return F}
 /* the focus timers: their collection, and where the time of the last round that was read is kept */
-const TIMERS={uurwerk:'lastU',precinct60:'lastN'},ur=t=>F.doc(fs,t,user.uid),ulog=t=>F.collection(ur(t),'log');
+const TIMERS={uurwerk:'lastU',precinct60:'lastN',rodeorush:'lastR'},ur=t=>F.doc(fs,t,user.uid),ulog=t=>F.collection(ur(t),'log');
 const root=()=>F.doc(fs,'magicOfAmerica',user.uid),days=()=>F.collection(root(),'days'),pics=()=>F.collection(root(),'pictures');
 
 async function changed(u){if(leaving)return;user=u;if(!u){stop();if(S.acct)set('expired');else set('out');return}
@@ -100,7 +100,7 @@ addEventListener('online',()=>{if(user)push();else if(!F)C.boot()});addEventList
 document.addEventListener('visibilitychange',()=>{if(!user)return;if(document.hidden){if(left())push()}else if(C.state==='offline')push()});
 C.warm=()=>{sdk().catch(()=>{})};
 /* The timers have the same account, so signing in there opens this site as well */
-const SAME=['oranje-uurwerk-account','precinct60-account'],there=()=>{try{return SAME.some(k=>localStorage.getItem(k))}catch(e){return false}};
+const SAME=['oranje-uurwerk-account','precinct60-account','rodeo-rush-account'],there=()=>{try{return SAME.some(k=>localStorage.getItem(k))}catch(e){return false}};
 addEventListener('storage',e=>{if(SAME.includes(e.key)&&e.newValue&&!user)C.boot()});
 C.boot=()=>{if(!S.acct&&!(ready&&there()))return;if(!ready){S.open(null);set('out');say('moa-account');return}sdk().catch(e=>set(navigator.onLine?'error':'offline',navigator.onLine?text(e):''))};
 })();

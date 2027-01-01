@@ -27,7 +27,7 @@ Athletes, presidents, inventors, artists and company logos have an empty picture
 | `js/rare.js` | The 30 rare cards and their six ranks |
 | `js/firebase-config.js` | Your Firebase values, empty at first |
 | `js/sync.js`, `js/firebase-sdk.js` | Accounts and syncing |
-| `js/focus.js` | The link with the focus timers, Oranje Uurwerk and Precinct 60 |
+| `js/focus.js` | The link with the focus timers: Oranje Uurwerk, Precinct 60 and Texas Rodeo Rush |
 | `firestore.rules` | Rules to paste into Firestore |
 | `js/words.js` | Rewards, indicators, holidays, daily lines |
 | `assets/img` | 315 photos |
@@ -57,11 +57,11 @@ Categories, courses, projects and assignments are edited on the site: use the li
 
 ## The focus timers
 
-The *Timer* tab offers two timers, and the user picks one: [Oranje Uurwerk](https://billychr8198.github.io/Orange-Uurwerk/) or [Precinct 60](https://billychr8198.github.io/NYPD-Timer/). The row above the timer changes to the other one. They are listed at the top of `js/focus.js`. *Focus* next to a task of today takes that task to the timer. Each round lands on the calendar with its real start and end, without the pauses, and adds to the hours. Ticking the task stays up to the user, and a round never changes the gems or the percentage of the day. When a task was planned and also focused on, the longer of the two counts.
+The *Timer* tab offers three timers, and the user picks one: [Oranje Uurwerk](https://billychr8198.github.io/Orange-Uurwerk/), [Precinct 60](https://billychr8198.github.io/NYPD-Timer/) or [Texas Rodeo Rush](https://billychr8198.github.io/Rodeo-Rush/). The row above the timer changes to another one. They are listed at the top of `js/focus.js`. *Focus* next to a task of today takes that task to the timer. Each round lands on the calendar with its real start and end, without the pauses, and adds to the hours. Ticking the task stays up to the user, and a round never changes the gems or the percentage of the day. When a task was planned and also focused on, the longer of the two counts.
 
 A round can be switched to *General* in the timer or under the list of the day. It is then kept as General Focus and not counted.
 
-Finishing the 84 hours of a timer gives 168 gems, once for each timer (`PRIZE` at the top of `js/store.js`). In a browser that the sites share, this works without an account. On more devices it needs an account and the newest `firestore.rules`.
+Finishing a timer gives two gems for every hour, once for each timer: 168 for the 84 hours of Oranje Uurwerk and of Precinct 60, and 180 for the 90 hours of Texas Rodeo Rush (`PRIZES` at the top of `js/store.js`). In a browser that the sites share, this works without an account. On more devices it needs an account and the newest `firestore.rules`.
 
 ## The rare cards
 

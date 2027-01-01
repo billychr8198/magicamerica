@@ -1,15 +1,17 @@
-/* The focus timers: Oranje Uurwerk and Precinct 60. The user picks one, and can change at any time. They live on the
+/* The focus timers: Oranje Uurwerk, Precinct 60 and Texas Rodeo Rush. The user picks one, and can change at any time. They live on the
    same address, so their rounds can be read from this browser, and with an account they also arrive from other devices
    (js/sync.js). Every round becomes a block on the calendar. This file reads the rounds, keeps the small clock in the
    bar, and holds the timers themselves for the Timer tab. */
 (function(){
 const S=Store;
-/* id is also the collection in Firestore. mark: how the id of a round starts, so a round is changed in the right timer. */
+/* hours: how long the whole game is. id is also the collection in Firestore. mark: how the id of a round starts, so a round is changed in the right timer. */
 const LIST=[
- {id:'uurwerk',name:'Oranje Uurwerk',key:'oranje-uurwerk-v1',acct:'oranje-uurwerk-account',req:'oranje-uurwerk-request',page:'../Orange-Uurwerk/?embed=1#timer',link:'UurwerkLink',lock:'uurwerk-open',mark:'',pic:'assets/timers/uurwerk.webp',
+ {id:'uurwerk',hours:84,name:'Oranje Uurwerk',key:'oranje-uurwerk-v1',acct:'oranje-uurwerk-account',req:'oranje-uurwerk-request',page:'../Orange-Uurwerk/?embed=1#timer',link:'UurwerkLink',lock:'uurwerk-open',mark:'',pic:'assets/timers/uurwerk.webp',
   text:'Build the Netherlands. Every hour opens a card: provinces, inventions, legends and famous paintings.',won:'You finished every hour of Oranje Uurwerk.'},
- {id:'precinct60',name:'Precinct 60',key:'precinct60-v4',acct:'precinct60-account',req:'precinct60-request',page:'../NYPD-Timer/?embed=1#duty',link:'Precinct60Link',lock:'precinct60-open',old:'precinct60.v3',mark:'p6_',pic:'assets/timers/precinct60.webp',
-  text:'Light up New York. Every hour opens a true story from NYPD history and a window in the skyline.',won:'You lit all 84 windows in Precinct 60.'}];
+ {id:'precinct60',hours:84,name:'Precinct 60',key:'precinct60-v4',acct:'precinct60-account',req:'precinct60-request',page:'../NYPD-Timer/?embed=1#duty',link:'Precinct60Link',lock:'precinct60-open',old:'precinct60.v3',mark:'p6_',pic:'assets/timers/precinct60.webp',
+  text:'Light up New York. Every hour opens a true story from NYPD history and a window in the skyline.',won:'You lit all 84 windows in Precinct 60.'},
+ {id:'rodeorush',hours:90,name:'Texas Rodeo Rush',key:'rodeo-rush-v1',acct:'rodeo-rush-account',req:'rodeo-rush-request',page:'../Rodeo-Rush/?embed=1#timer',link:'RodeoRushLink',lock:'rodeo-rush-open',mark:'rr_',pic:'assets/timers/rodeorush.webp',
+  text:'Ride through Texas with Dilly the armadillo. Every hour opens a card: beautiful spots, governors, culture and sports.',won:'You won all 90 cards in Texas Rodeo Rush.'}];
 const by=Object.fromEntries(LIST.map(t=>[t.id,t]));
 const say=(k,d)=>window.dispatchEvent(new CustomEvent(k,{detail:d}));
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}},json=k=>{try{return JSON.parse(ls(k))}catch(e){return null}};
@@ -29,8 +31,8 @@ const F=window.Focus={first:0,prizes:[],LIST,by,
  /* the clock in the bar: a running timer first, then the chosen one, then one that is paused */
  now(){if(S.practice)return null;const L=LIST.map(look).filter(Boolean);return L.find(n=>n.running&&n.id===S.S.set.timer)||L.find(n=>n.running)||L.find(n=>n.id===S.S.set.timer)||L[0]||null},
  look:id=>look(by[id]),
- /* how many of the 84 hours are done */
- hours(id){const a=here(by[id])?.progress,b=away(by[id])?.progress;return Math.min(84,Math.max(Math.floor((+a?.focusMs||0)/36e5+1e-6),+a?.celebrated||0,+b?.celebrated||0,Math.floor((+json(by[id].old)?.totalMin||0)/60)))},
+ /* how many hours of the game are done */
+ hours(id){const a=here(by[id])?.progress,b=away(by[id])?.progress;return Math.min(by[id].hours,Math.max(Math.floor((+a?.focusMs||0)/36e5+1e-6),+a?.celebrated||0,+b?.celebrated||0,Math.floor((+json(by[id].old)?.totalMin||0)/60)))},
  /* change a round here and in its timer */
  set(id,patch){const p=S.setRound(id,patch);if(!p)return;const T=LIST.find(t=>t.mark&&id.startsWith(t.mark))||LIST[0],k=slot(T),o=k&&json(k);
   if(o?.log?.[id]){Object.assign(o.log[id],p);(o.out??={})[id]=1;try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}

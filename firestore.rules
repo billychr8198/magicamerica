@@ -32,5 +32,14 @@ service cloud.firestore {
       }
     }
 
+    // Texas Rodeo Rush: the same, for the third timer.
+    match /rodeorush/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      match /log/{round} {
+        allow read, write: if request.auth != null && request.auth.uid == uid;
+      }
+    }
+
   }
 }

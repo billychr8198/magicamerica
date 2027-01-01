@@ -1,6 +1,6 @@
 /* Data, dates and the reward rules. Everything is worked out from the lists themselves. */
 (function(){
-const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24,HABIT=5,TPRICE=30,TMAX=20,DEC=334,PRIZE=168,PRIZES=['uurwerk-84','precinct60-84'];
+const KEY='magic-of-america-2027',KEYP=KEY+'-practice',YEAR=2027,DAYS=365,PRICE=24,HABIT=5,TPRICE=30,TMAX=20,DEC=334,PRIZES={'uurwerk-84':168,'precinct60-84':168,'rodeorush-90':180};
 const p2=n=>String(n).padStart(2,'0');
 const D=i=>new Date(Date.UTC(YEAR,0,1+i));
 const iso=i=>D(i).toISOString().slice(0,10);
@@ -9,7 +9,7 @@ const fmt=(i,o)=>new Intl.DateTimeFormat('en-US',{timeZone:'UTC',...o}).format(D
 const MLEN=[31,28,31,30,31,30,31,31,30,31,30,31],MST=MLEN.reduce((a,l,i)=>(a.push(i?a[i-1]+MLEN[i-1]:0),a),[]);
 const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const realToday=()=>{const n=new Date();return Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(YEAR,0,1))/864e5)};
-const blank=()=>({v:2,su:0,w:0,last:0,lastP:0,lastU:0,lastN:0,pics:{},out:{days:{},head:false,pics:{}},start:null,days:{},buys:[],cats:[],subs:[],rem:[],bell:null,set:{sound:true,vol:.6,tune:'america-the-beautiful',name:''}});
+const blank=()=>({v:2,su:0,w:0,last:0,lastP:0,lastU:0,lastN:0,lastR:0,pics:{},out:{days:{},head:false,pics:{}},start:null,days:{},buys:[],cats:[],subs:[],rem:[],bell:null,set:{sound:true,vol:.6,tune:'america-the-beautiful',name:''}});
 let practice=false,S,mem={},cache=null,cacheT=null;
 /* Each task, note and finish mark carries the time of its last change (u, ju, fu), and deleted tasks leave a mark (del).
    Two devices can then change the same day, and mergeDay puts both versions together. */
@@ -61,7 +61,7 @@ const clean=o=>{const b=blank();if(!o||typeof o!=='object')return b;
       q:Object.fromEntries(Object.entries(d.q||{}).filter(([n,v])=>/^\d{1,3}$/.test(n)&&v&&typeof v==='object').map(([n,v])=>[n,{x:String(v.x||'').slice(0,20000),u:+v.u||1}])),
       z:Object.fromEntries(Object.entries(d.z||{}).filter(([n,v])=>okId(n)&&v&&typeof v==='object').map(([n,v])=>[n,{k:String(v.k||'').slice(0,80),m:Math.max(0,Math.min(600,Math.round(+v.m)||0)),x:!!v.x,u:+v.u||1}])),
       w:Object.fromEntries(Object.entries(d.w||{}).filter(([n,v])=>okRound(n)&&v&&mins(v.s)!=null&&+v.e>+v.s).map(([n,v])=>[n,{s:mins(v.s),e:Math.min(1440,Math.round(+v.e)),x:String(v.x||'').slice(0,300),c:okId(v.c)?v.c:'study',p:okId(v.p)?v.p:'',k:okId(v.k)?v.k:'',g:!!v.g,r:!!v.r,u:+v.u||1}]))}}
-  b.su=+o.su||(b.start==null?0:1);b.w=+o.w||0;b.last=+o.last||0;b.lastP=+o.lastP||0;b.lastU=+o.lastU||0;b.lastN=+o.lastN||0;b.pics=Object.fromEntries(Object.entries(o.pics||{}).map(([k,v])=>[k,+v||0]));b.out={days:{...(o.out?.days||{})},head:!!o.out?.head,pics:{...(o.out?.pics||{})}};
+  b.su=+o.su||(b.start==null?0:1);b.w=+o.w||0;b.last=+o.last||0;b.lastP=+o.lastP||0;b.lastU=+o.lastU||0;b.lastN=+o.lastN||0;b.lastR=+o.lastR||0;b.pics=Object.fromEntries(Object.entries(o.pics||{}).map(([k,v])=>[k,+v||0]));b.out={days:{...(o.out?.days||{})},head:!!o.out?.head,pics:{...(o.out?.pics||{})}};
   b.buys=(Array.isArray(o.buys)?o.buys:[]).filter(x=>x&&typeof x.id==='string').map(x=>({id:x.id,on:+x.on||0,a:+x.a||1}));b.cats=cleanItems(o.cats,true);b.subs=cleanItems(o.subs,false);b.rem=cleanRem(o.rem);b.bell=cleanBell(o.bell);return b};
 const uid=()=>Math.random().toString(36).slice(2,9);
 /* Which year is open: practice, an account's copy on this device, or the plain one */
@@ -134,9 +134,10 @@ function rounds(i){const m=new Map(),d=day(i);for(const [id,v] of Object.entries
   return[...m.values()].map(h=>{const t=h.k&&d.t.find(t=>t.id===h.k);return t?{...h,x:t.x,c:t.c,p:t.p||'',t}:{...h,k:''}}).sort((a,b)=>a.s-b.s)}
 function setRound(id,patch){let u=0;const L=[];for(const k in S.days)for(const n in S.days[k].w||{})if(partOf(n)===id){const v=S.days[k].w[n];L.push(v);u=Math.max(u,v.u)}if(!L.length||practice)return null;
   u=Math.max(Date.now(),u+1,S.w+1);L.forEach(v=>Object.assign(v,patch,{u}));save();return{...patch,u}}
-/* All 84 hours of a timer: 168 gems, one time for each timer */
-const won=id=>S.buys.some(b=>b.id===id+'-84');
-function reward(id,at){if(practice||!PRIZES.includes(id+'-84')||!(at>S.w)||won(id))return false;S.buys.push({id:id+'-84',on:Math.max(0,Math.min(364,today()))});save();return true}
+/* All hours of a timer: two gems for every hour, one time for each timer */
+const prizeOf=id=>Object.keys(PRIZES).find(k=>k.startsWith(id+'-'));
+const won=id=>S.buys.some(b=>b.id===prizeOf(id));
+function reward(id,at){if(practice||!prizeOf(id)||!(at>S.w)||won(id))return false;S.buys.push({id:prizeOf(id),on:Math.max(0,Math.min(364,today()))});save();return true}
 /* Hours: rounds of the focus timer, and ticked tasks with a start and an end, in a category that counts.
    Two blocks at the same time are counted once. When a task was planned and also focused on, the longer of the two counts. */
 function blocks(i,all){const d=day(i),out=[],on=[],spent={};
@@ -148,7 +149,7 @@ function calc(){
   const t=today();if(cache&&cacheT===t)return cache;
   let index=100,gems=0,streak=0,best=0,hab=0,min=0;const got=new Map(),log=[],rare=new Map(),town=[];let run7=0,wks=0,slip=false,tg=0;
   const buys={};S.buys.forEach(b=>(buys[b.on]??=[]).push(b));
-  const pay=i=>(buys[i]||[]).forEach(b=>{if(PRIZES.includes(b.id))gems+=PRIZE;else if(b.id.startsWith('town-')){if(town.length<TOWN.length){gems=Math.max(0,gems-TPRICE);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
+  const pay=i=>(buys[i]||[]).forEach(b=>{if(PRIZES[b.id])gems+=PRIZES[b.id];else if(b.id.startsWith('town-')){if(town.length<TOWN.length){gems=Math.max(0,gems-TPRICE);town.push({on:i,how:'gems',g:0})}}else if(byId[b.id]&&!got.has(b.id)){gems=Math.max(0,gems-PRICE);got.set(b.id,{on:i,how:'gems'})}});
   const answer=i=>{const m=day(i).m;if(!m)return;const g0=gems;gems=Math.max(0,gems+(m===2?HABIT:-HABIT));hab+=gems-g0};
   for(let i=0;i<=Math.min(364,t);i++){
     answer(i);
@@ -193,16 +194,16 @@ window.Store={mergeDay,mergeHead,head,str,absorb,persist,used,get acct(){return 
   const all=await raw.all();for(const k in all)if(!k.includes('/')){if(!S.pics[k])await photo.set(k,all[k]);await raw.set(k,null)}del(KEY);persist();window.dispatchEvent(new CustomEvent('moa-save'))},
  /* Remove an account's copy from this device */
  async forget(uid){del(KEY+'-u-'+uid);const all=await raw.all();for(const k in all)if(k.startsWith(uid+'/'))await raw.set(k,null)},
- PRICE,HABIT,PRIZE,won,focusIn,rounds,setRound,reward,TPRICE,TMAX,DEC,canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
+ PRICE,HABIT,prize:id=>PRIZES[prizeOf(id)]||0,won,focusIn,rounds,setRound,reward,TPRICE,TMAX,DEC,canBuild,build,DAYS,MLEN,MST,MONTHS,iso,idx,fmt,uid,today,realToday,day,edit,pct,tier,tierOf,startDay,counts,calc,buy,missed,byDay,byId,photo,save,clean,cats,cat,subs,sub,setItem,blocks,media,rem,oneRem,setRem,nextDate,setBell,
  get S(){return S},get practice(){return practice},
  setPractice(on){practice=on;queueMicrotask(()=>window.dispatchEvent(new CustomEvent('moa-mode')));const c0=S.cats,s0=S.subs;on?put(KEY+'-mode','practice'):del(KEY+'-mode');load();cache=null;if(on&&S.sim==null){S.sim=0;S.start=0;S.cats=structuredClone(c0);S.subs=structuredClone(s0);save()}},
  endPractice(){del(KEYP);this.setPractice(false)},
  skip(n){S.sim=Math.max(0,Math.min(364,(S.sim||0)+n));save()},
  replace(o){const n=clean(o),old=S,w=newest(),v=w+1;if(practice){S=n;S.sim??=0;persist();return}
   for(const k in n.days){const d=n.days[k];d.t.forEach(t=>t.u=v);d.del={};d.fu=d.f?v:0;d.ju=d.j?v:0;d.mu=d.m?v:0;for(const e of [...Object.values(d.q),...Object.values(d.z),...Object.values(d.w)])e.u=v}
-  old.buys.filter(b=>PRIZES.includes(b.id)&&!n.buys.some(x=>x.id===b.id)).forEach(b=>n.buys.push({...b}));n.buys.forEach(b=>b.a=v);[...n.cats,...n.subs,...n.rem].forEach(q=>q.u=v);this._swap(n,old,w,v)},
+  old.buys.filter(b=>PRIZES[b.id]&&!n.buys.some(x=>x.id===b.id)).forEach(b=>n.buys.push({...b}));n.buys.forEach(b=>b.a=v);[...n.cats,...n.subs,...n.rem].forEach(q=>q.u=v);this._swap(n,old,w,v)},
  wipe(){if(practice){S=blank();S.sim=0;S.start=0;persist();return}const w=newest();this._swap({...blank(),set:S.set},S,w,w+1)},
- _swap(n,old,w,v){n.bell=mergeBell(n.bell,old.bell);n.w=w;n.su=n.start==null?0:v;n.last=old.last;n.lastP=old.lastP;n.lastU=old.lastU;n.lastN=old.lastN;n.pics=old.pics;n.out={days:{},head:true,pics:old.out.pics};for(const k of [...Object.keys(old.days),...Object.keys(n.days)])n.out.days[k]=1;S=n;remember();persist();window.dispatchEvent(new CustomEvent('moa-save'))}};
+ _swap(n,old,w,v){n.bell=mergeBell(n.bell,old.bell);n.w=w;n.su=n.start==null?0:v;n.last=old.last;n.lastP=old.lastP;n.lastU=old.lastU;n.lastN=old.lastN;n.lastR=old.lastR;n.pics=old.pics;n.out={days:{},head:true,pics:old.out.pics};for(const k of [...Object.keys(old.days),...Object.keys(n.days)])n.out.days[k]=1;S=n;remember();persist();window.dispatchEvent(new CustomEvent('moa-save'))}};
 /* The same site open in another tab */
 addEventListener('storage',e=>{if(e.key===KEY+'-account'||e.key===KEY+'-mode')location.reload();else if(e.key===slotKey()&&e.newValue&&!practice){const o=clean(JSON.parse(e.newValue));Object.assign(S.out.days,o.out.days);S.out.head||=o.out.head;absorb(o.days,o)}});
 })();

@@ -46,7 +46,7 @@ These values may be public. GitHub may still warn you about a key. The rules in 
 Two things go wrong easily here:
 
 * **Realtime Database is a different product.** If the page address contains `-default-rtdb`, you are in the wrong place.
-* **One project has one set of rules.** If you use a project that another site of yours already uses, do not replace its rules. Copy only the blocks that start with `match /magicOfAmerica/{uid}`, `match /uurwerk/{uid}` and `match /precinct60/{uid}` and put them next to the blocks that are there.
+* **One project has one set of rules.** If you use a project that another site of yours already uses, do not replace its rules. Copy only the blocks that start with `match /magicOfAmerica/{uid}`, `match /uurwerk/{uid}`, `match /precinct60/{uid}` and `match /rodeorush/{uid}` and put them next to the blocks that are there.
 
 ## 5. Try it
 
@@ -74,4 +74,4 @@ If something is not switched on yet, the account window says what is missing.
 * Sound, volume and music stay separate on each device. The practice year is never synced.
 * *Delete everything* in Settings empties your account on every device. Save a backup first.
 * Anyone who opens your site can create an account, and it is separate from yours. To stop that, open **Authentication > Settings > User actions** after you have made your own account, and switch off *Enable create (sign-up)*.
-* **The rules changed when the focus timers were added, last with Precinct 60.** If you published them before, open *Firestore Database*, then *Rules*, paste the newest `firestore.rules`, and press *Publish*. Until then the planner works as before, but a timer without its rules cannot save to the account.
+* **The rules changed when the focus timers were added, last with Texas Rodeo Rush.** If you published them before, open *Firestore Database*, then *Rules*, paste the newest `firestore.rules`, and press *Publish*. Until then the planner works as before, but a timer without its rules cannot save to the account.
